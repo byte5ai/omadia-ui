@@ -26,15 +26,15 @@ describe('prefsNamespace — per-instance localStorage keys', () => {
 
   it('uses legacy keys until a namespace is recorded', () => {
     expect(activeNamespace()).toBeNull();
-    expect(prefsKey('omadia.ui-prefs.canvases')).toBe('omadia.ui-prefs.canvases');
+    expect(prefsKey('idaria.ui-prefs.canvases')).toBe('idaria.ui-prefs.canvases');
   });
 
   it('adopts legacy data onto the instance keys on first sync', () => {
-    localStorage.setItem('omadia.ui-prefs.canvases', '{"slots":[{"slotId":"a"}],"activeId":"a"}');
+    localStorage.setItem('idaria.ui-prefs.canvases', '{"slots":[{"slotId":"a"}],"activeId":"a"}');
     const changed = syncNamespace('inst-1');
     expect(changed).toBe(true);
-    expect(localStorage.getItem('omadia.ui-prefs.canvases.inst-1')).toContain('"a"');
-    expect(prefsKey('omadia.ui-prefs.canvases')).toBe('omadia.ui-prefs.canvases.inst-1');
+    expect(localStorage.getItem('idaria.ui-prefs.canvases.inst-1')).toContain('"a"');
+    expect(prefsKey('idaria.ui-prefs.canvases')).toBe('idaria.ui-prefs.canvases.inst-1');
   });
 
   it('is a no-op when the recorded namespace already matches', () => {
@@ -43,12 +43,12 @@ describe('prefsNamespace — per-instance localStorage keys', () => {
   });
 
   it('switching instances changes the namespace WITHOUT re-adopting legacy data', () => {
-    localStorage.setItem('omadia.ui-prefs.canvases', 'legacy');
+    localStorage.setItem('idaria.ui-prefs.canvases', 'legacy');
     syncNamespace('inst-1');
     expect(syncNamespace('inst-2')).toBe(true);
     expect(activeNamespace()).toBe('inst-2');
     // inst-2 starts clean — legacy data belongs to the migrated first instance
-    expect(localStorage.getItem('omadia.ui-prefs.canvases.inst-2')).toBeNull();
+    expect(localStorage.getItem('idaria.ui-prefs.canvases.inst-2')).toBeNull();
   });
 
   it('canvas slots persist per instance and never leak across a switch', () => {

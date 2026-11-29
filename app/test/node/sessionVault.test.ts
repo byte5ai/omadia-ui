@@ -27,7 +27,7 @@ const noCrypt: CookieCrypt = {
 
 const dirs: string[] = [];
 const tmp = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'omadia-vault-'));
+  const dir = mkdtempSync(join(tmpdir(), 'idaria-vault-'));
   dirs.push(dir);
   return dir;
 };
@@ -36,7 +36,7 @@ afterAll(() => {
 });
 
 const ORIGIN = 'http://127.0.0.1:8080';
-const COOKIE = 'omadia_session=tok';
+const COOKIE = 'idaria_session=tok';
 
 describe('sessionVault', () => {
   it('round-trips a session and never writes the plaintext cookie to disk', () => {
@@ -62,10 +62,10 @@ describe('sessionVault', () => {
   it('clear removes the entry for that origin only', () => {
     const vault = createSessionVault(tmp(), fakeCrypt);
     vault.save(ORIGIN, COOKIE);
-    vault.save('https://other.example.com', 'omadia_session=other');
+    vault.save('https://other.example.com', 'idaria_session=other');
     vault.clear(ORIGIN);
     expect(vault.load(ORIGIN)).toBeNull();
-    expect(vault.load('https://other.example.com')?.cookie).toBe('omadia_session=other');
+    expect(vault.load('https://other.example.com')?.cookie).toBe('idaria_session=other');
   });
 
   it('degrades to in-memory when OS encryption is unavailable', () => {

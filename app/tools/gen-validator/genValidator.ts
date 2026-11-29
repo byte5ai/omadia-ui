@@ -17,7 +17,7 @@ const standaloneCode: StandaloneFn = (
 
 const schemaDir = join(import.meta.dirname, '../../../docs/protocol/schema');
 const outFile = join(import.meta.dirname, '../../src/renderer/src/validate/validators.generated.mjs');
-const schemaOptional = process.env.OMADIA_SCHEMA_OPTIONAL === '1';
+const schemaOptional = process.env.IDARIA_SCHEMA_OPTIONAL === '1';
 const committedValidatorExists = existsSync(outFile);
 const schemaFiles: string[] = schemaOptional && committedValidatorExists && existsSync(schemaDir)
   ? readdirSync(schemaDir).filter((name: string) => name.endsWith('.schema.json'))
@@ -37,8 +37,8 @@ for (const name of ['data-ref', 'target-ref', 'canvas-tree', 'handshake', 'senti
 }
 
 let code = standaloneCode(ajv, {
-  validateTree: 'https://omadia.ai/protocol/1.0/canvas-tree.schema.json',
-  validateSurfaceEvent: 'https://omadia.ai/protocol/1.0/surface-events.schema.json',
+  validateTree: 'https://idaria.ai/protocol/1.0/canvas-tree.schema.json',
+  validateSurfaceEvent: 'https://idaria.ai/protocol/1.0/surface-events.schema.json',
 });
 
 // Ajv emits ESM exports but still pulls runtime helpers via require() —

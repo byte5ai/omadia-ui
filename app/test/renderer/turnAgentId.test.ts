@@ -1,6 +1,6 @@
 // Spec 2042 §6 criterion 1 (Strategist regression): every turn a canvas
 // sends carries the agent of THAT canvas as `agentId`; a canvas without an
-// agent sends nothing (the server never picks one). Mirrors omadia-ui-mobile
+// agent sends nothing (the server never picks one). Mirrors idaria-ui-mobile
 // `apps/mobile/test/wireTap.test.ts`.
 import { describe, expect, it } from 'vitest';
 import { turnForSlot, type CanvasSlotMeta } from '../../src/renderer/src/store/canvasSlots.js';

@@ -45,7 +45,7 @@ function describeTree(tree: unknown): string | null {
  *  as a card with a LIVE mini-render of its last known tree (the registry
  *  already materialises trees locally — no stale thumbnails needed), plus the
  *  lifecycle actions open + delete. Owner badges / grantee lists arrive with
- *  sharing (#6); the Omadia-Graph variant is the documented follow-up. */
+ *  sharing (#6); the idaria-Graph variant is the documented follow-up. */
 export function CanvasLibrary({
   slots,
   activeSlotId,

@@ -1,9 +1,9 @@
 {
-  "name": "@omadia/ui-host-app",
+  "name": "@idaria/ui-host-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Omadia UI — Tier-1 Canvas Host App (Electron)",
-  "author": "byte5 GmbH <info@omadia.ai>",
+  "description": "idaria UI — Tier-1 Canvas Host App (Electron)",
+  "author": "byte5 GmbH <info@idaria.ai>",
   "type": "module",
   "main": "out/main/index.js",
   "scripts": {

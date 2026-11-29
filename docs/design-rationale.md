@@ -1,4 +1,4 @@
-# Omadia UI — Design Rationale
+# idaria UI — Design Rationale
 
 > The path from "Chat is the DOS era of LLM interaction" to Lume + Lagoon +
 > Source Serif 4. Companion to `CONCEPT.md`, `visual-spec.md` and
@@ -32,7 +32,7 @@ whether the conclusions still hold against new evidence.
 ### 1.1 The categorical claim
 
 > "Chat is the DOS era of LLM interaction: powerful, but linear, text-only,
-> single-stream. Omadia UI is the next layer." — CONCEPT.md §"Vision"
+> single-stream. idaria UI is the next layer." — CONCEPT.md §"Vision"
 
 This is the load-bearing premise of the whole project. Two things follow
 from it:
@@ -55,7 +55,7 @@ from it:
 If the UI is generated per turn from a fixed vocabulary, then:
 
 - **Composition is the USP, not optics.** Two users running the same
-  Omadia at the same time can see radically different layouts (Norton
+  idaria at the same time can see radically different layouts (Norton
   Commander for one, Dashboard for the other) — but the *visuals* must
   read as one coherent product. Otherwise we have a skinning system, not
   a UI synthesis system.
@@ -63,7 +63,7 @@ If the UI is generated per turn from a fixed vocabulary, then:
   vocabulary + the theme + the composition idiom library. The actual
   surface the user sees is co-authored by the agent at runtime.
 - **User preferences are conversational, not configural.** Settings
-  screens belong to apps where the user adjusts a fixed product. Omadia's
+  screens belong to apps where the user adjusts a fixed product. idaria's
   surface is generated to the user's task; the user expresses preference
   in the same channel they express the task.
 
@@ -87,8 +87,8 @@ we adopt patterns from? Which do we explicitly *not* look like?
 | **Linear** | Typography rigour, density discipline, ⌘K command palette, focus-ring discipline | Most coherent productivity-tool design language of the 2020s. Their "ProKit philosophy" — translucency without refraction — is also our Lume throttling principle. |
 | **Things 3** | Restraint, generous whitespace, single soft accent | Proves that consumer-tier minimalism can carry serious work without becoming friendly. |
 | **Raycast** | Spotlight idiom, compact result lists, mono-leaning utility feel | The ⌘K-everything pattern, distilled. |
-| **Vercel (Geist)** | Type system (Geist Sans + Geist Mono), data-density-first discipline | Vercel commissioned Geist *because* Inter wasn't good enough for data-dense developer UIs — that critique applies to Omadia too. |
-| **Notion (light mode)** | Typographic hierarchy, content-dominant pages | Notion treats the page as the protagonist; chrome recedes. Same value as Omadia's "data-dominant" rule. |
+| **Vercel (Geist)** | Type system (Geist Sans + Geist Mono), data-density-first discipline | Vercel commissioned Geist *because* Inter wasn't good enough for data-dense developer UIs — that critique applies to idaria too. |
+| **Notion (light mode)** | Typographic hierarchy, content-dominant pages | Notion treats the page as the protagonist; chrome recedes. Same value as idaria's "data-dominant" rule. |
 | **Tremor** | Restrained chart palette discipline | Charts in a single accent, never multi-hue. |
 | **shadcn-ui** | Token discipline, component composability | The token model (`bg.surface`, `accent.subtle`) is shadcn-style semantic naming. |
 | **Apple Design Resources (latest)** | Native macOS rhythm, control shape, motion timing | macOS-first means the rendering bar is the bar Apple sets. |
@@ -101,13 +101,13 @@ we adopt patterns from? Which do we explicitly *not* look like?
 | Microsoft Teams | Heavy chrome, blue overload, tab-and-pane fatigue. |
 | JIRA Cloud | Status-pill salad (red/green/yellow/orange), badge-everything aesthetic. |
 | Figma sidebars | Information-dense to the point of visual noise; too many panels. |
-| Slack | Single-conversation-stream paradigm. Omadia's *canvas* is the opposite premise. |
+| Slack | Single-conversation-stream paradigm. idaria's *canvas* is the opposite premise. |
 
 ### 2.3 Why Anthropic is a special case
 
 Anthropic's brand uses Styrene (paid grotesque sans, Berton Hasebe) +
 Tiempos (paid editorial serif, Klim Type) with a warm terracotta accent
-in an editorial layout. That is *architecturally* what Omadia ended up
+in an editorial layout. That is *architecturally* what idaria ended up
 proposing — modern sans + editorial serif, warm accent. We treat
 Anthropic-adjacency as a **risk to manage**, not as a destination:
 
@@ -169,15 +169,15 @@ And explicitly attributes the lineage:
 > fluidity of iPhone X, the flexibility of the Dynamic Island, and the
 > immersive interface of visionOS." — Apple Newsroom, 2025
 
-### 3.3 The lesson for Omadia
+### 3.3 The lesson for idaria
 
-The current Omadia v0.1 spec (the predecessor to the Lume spec) had no
+The current idaria v0.1 spec (the predecessor to the Lume spec) had no
 material. It picked tokens from the Linear/Notion lineage — which itself
 is second-derivative of Apple's flat-era patterns. The result was
 *correct in spirit but materially flat*: we shipped buttons and tables
 without a material story.
 
-This was a load-bearing gap. The Omadia thesis is that the agent
+This was a load-bearing gap. The idaria thesis is that the agent
 *materialises UI live*. The visual identity must say so too. Apple's
 progression shows that material identity is what users actually name —
 not the colour, not the typography, but "the iOS 7 look" or "the
@@ -187,7 +187,7 @@ visionOS look".
 
 Linear adapted Liquid Glass for productivity tools in 2025–2026 with
 explicit, well-documented design discipline. What they kept, what they
-discarded, and why, became the template for Omadia's Lume material
+discarded, and why, became the template for idaria's Lume material
 throttling:
 
 | Kept by Linear | Discarded by Linear | Reason given |
@@ -202,7 +202,7 @@ Implementation: layered effects — Gaussian blur base + subtle gradient
 for structure + specular highlight via SwiftUI shader using signed
 distance fields.
 
-The conclusion Omadia draws: **light-as-material is portable to
+The conclusion idaria draws: **light-as-material is portable to
 productivity tools if you throttle out refraction and the optical effects
 that compete with data legibility.**
 
@@ -221,11 +221,11 @@ no-refraction rule cites Linear's ProKit directly.
 The starting point: v0.1 of `visual-spec.md` had tokens, primitives, a
 composition idiom library — but no material identity. Reviewing it
 against Apple's lineage (§3 above) made the gap concrete: every
-established product surface ships a *material*; Omadia v0.1 shipped a
+established product surface ships a *material*; idaria v0.1 shipped a
 set of tokens without one.
 
 The question became: what material identity is **coherent with the
-Omadia thesis**?
+idaria thesis**?
 
 Brainstormed candidates:
 
@@ -312,7 +312,7 @@ were defensive, and which were genuinely differentiating.
 | Raycast | Bright red | Energetic, but collides with error-red semantically. |
 | Notion | Effectively neutral / configurable | Brand-light; the accent is optional. |
 | Anthropic | Warm terracotta | Editorial / research-lab feel. |
-| **Omadia (Lagoon default)** | Petrol-cyan teal | Differentiated from every reference app; on-trend (eco-ocean); separable from error/warning by hue and chroma. |
+| **idaria (Lagoon default)** | Petrol-cyan teal | Differentiated from every reference app; on-trend (eco-ocean); separable from error/warning by hue and chroma. |
 
 ### 5.3 Typography trends
 
@@ -322,8 +322,8 @@ were defensive, and which were genuinely differentiating.
 | **Geist (Vercel × Basement Studio, 2023)** | Vercel commissioned a new font because "existing monospace fonts" were lacking; built Swiss-design-inspired, variable-axis, sibling sans + mono. MIT-licensed. | Open-source escape hatch from Inter that does the same job better. Free. |
 | **Berkeley Mono (US Graphics)** | Used by Perplexity AI. Paid commercial license. | Excellent but paid + single-foundry-dependency. Lock-in risk for an open-source-aligned project. |
 | **Editorial-serif revival in productivity** (Wispr Flow rebrand, Anthropic, neuere Vercel-Subdomains) | "Every SaaS dashboard started to look the same with pastel gradients, friendly sans-serif type, and meaningless illustrations — but professionals don't want decoration." | Mixing modern sans with editorial serif is a 2026 productivity-tool move, no longer "Anthropic-only" territory. |
-| **Variable axis as mandatory best practice** | One file per family; weight + width + slant + optical-sizing in a single asset. | All three Omadia families (Geist, Geist Mono, Source Serif 4) are variable — alignment with the industry standard. |
-| **Anthropic's pair: Styrene + Tiempos** | Editorial sans + serif, paid commercial. | Architecturally what Omadia ended up doing — different specific fonts, same pattern. Adjacency managed by font choice. |
+| **Variable axis as mandatory best practice** | One file per family; weight + width + slant + optical-sizing in a single asset. | All three idaria families (Geist, Geist Mono, Source Serif 4) are variable — alignment with the industry standard. |
+| **Anthropic's pair: Styrene + Tiempos** | Editorial sans + serif, paid commercial. | Architecturally what idaria ended up doing — different specific fonts, same pattern. Adjacency managed by font choice. |
 
 ### 5.4 What ships
 
@@ -408,7 +408,7 @@ Lagoon.
 ### 6.5 Iteration 5 — user-bindable, not single-shipped
 
 After locking the three palettes, a natural question: which one ships as
-*the* Omadia colour?
+*the* idaria colour?
 
 The answer reframed: **all three ship; the user binds.**
 
@@ -416,7 +416,7 @@ Reasoning:
 - CONCEPT.md already documents context-aware preferences keyed by
   `contextKey`. The infrastructure exists.
 - Apple lets users pick the system accent on macOS and iOS. OS-like
-  surfaces (which Omadia is) follow that convention; brand apps (Linear,
+  surfaces (which idaria is) follow that convention; brand apps (Linear,
   Slack) usually don't.
 - This is not dynamic skinning — the material (Lume), typography,
   spacing, motion, idioms remain single-source. Only the value bound to
@@ -614,7 +614,7 @@ to test the load-bearing assumptions.
 | Lume material renders at 60fps in Electron + Skia under typical canvas density | `visual-spec.md` §11 question 4 | If false, multi-layer box-shadows + gradients need GPU optimisation or simplification. |
 | Local operations catalog is sufficient for editor workloads | CONCEPT.md §"Riskiest Assumptions" #3 | If false, editor lane constantly hits Tier-3, breaking the latency claim. |
 | HMAC-signed `dataRef` rotation is operationally manageable | CONCEPT.md §"Riskiest Assumptions" #5 | Standard pattern, but spike must validate rotation procedure. |
-| `crossChannelConversationMemory@1` will be delivered by omadia core in time | CONCEPT.md §"Riskiest Assumptions" #6 | Out-of-scope dependency; if it slips, ship degraded (per-channel context only). |
+| `crossChannelConversationMemory@1` will be delivered by idaria core in time | CONCEPT.md §"Riskiest Assumptions" #6 | Out-of-scope dependency; if it slips, ship degraded (per-channel context only). |
 | Composition-idiom library gives era-style requests value without dynamic skinning | CONCEPT.md §"Riskiest Assumptions" #7 | Empirically falsifiable; if users reject Norton-Commander-as-layout-only, skinning becomes a v2 addition. |
 | Anthropic-adjacency in the editorial-mix typography is tolerable | This document §7.4 | Not a technical question; user-feedback question. First-user test will surface it. |
 | Lagoon-default carries marketing weight without alienating Petrol-natives | This document §6.5 | Not a technical question; first-user / sales feedback will surface it. |
@@ -638,7 +638,7 @@ A one-line summary of every load-bearing decision, suitable for slide
 titles or bullet-point references.
 
 ### Material
-- **Lume** = the Omadia material identity. Light-as-material.
+- **Lume** = the idaria material identity. Light-as-material.
 - **Four forces** = surface luminosity, accent-as-illumination,
   directional borders, soft corners (with editor exception).
 - **No refraction, no blur-everywhere, no specular sheen on chrome,
@@ -690,7 +690,7 @@ titles or bullet-point references.
 - **Not a road map.** Sprint planning happens against the spike-plan
   artefacts, not against this narrative.
 - **Not closed.** When new evidence enters (first-user feedback, spike
-  measurements, omadia-core capability changes), the conclusions in
+  measurements, idaria-core capability changes), the conclusions in
   this document should be revisited and amended.
 
 ---

@@ -63,10 +63,10 @@ jobs:
             args: --linux
     runs-on: ${{ matrix.os }}
     env:
-      OMADIA_SCHEMA_OPTIONAL: '1'
-      OMADIA_REPO: ${{ github.workspace }}/omadia
+      IDARIA_SCHEMA_OPTIONAL: '1'
+      IDARIA_REPO: ${{ github.workspace }}/idaria
       # secrets are not addressable in step-level `if` — hoist into env first
-      OMADIA_CONTRACT_TOKEN: ${{ secrets.OMADIA_REPO_TOKEN }}
+      IDARIA_CONTRACT_TOKEN: ${{ secrets.IDARIA_REPO_TOKEN }}
       # Apple signing + notarization (issue #19, implementation-plan §7).
       # _HIGH5 suffix per the apple_dev.md CI naming convention so a future
       # _BYTE5 set drops in cleanly. All optional: without them the mac build
@@ -86,13 +86,13 @@ jobs:
         with:
           ref: v${{ needs.release.outputs.version }}
 
-      - name: Checkout canvas-core contract (optional — needs OMADIA_REPO_TOKEN)
-        if: ${{ env.OMADIA_CONTRACT_TOKEN != '' }}
+      - name: Checkout canvas-core contract (optional — needs IDARIA_REPO_TOKEN)
+        if: ${{ env.IDARIA_CONTRACT_TOKEN != '' }}
         uses: actions/checkout@v4
         with:
-          repository: byte5ai/omadia
-          token: ${{ env.OMADIA_CONTRACT_TOKEN }}
-          path: omadia
+          repository: byte5ai/idaria
+          token: ${{ env.IDARIA_CONTRACT_TOKEN }}
+          path: idaria
           sparse-checkout: middleware/packages/canvas-core
 
       - uses: actions/setup-node@v4

@@ -10,7 +10,7 @@ export type WorkspaceNode =
   | { kind: 'leaf'; slotId: string }
   | { kind: 'split'; dir: SplitDir; ratio: number; a: WorkspaceNode; b: WorkspaceNode };
 
-const STORAGE_KEY = 'omadia.ui-prefs.workspace';
+const STORAGE_KEY = 'idaria.ui-prefs.workspace';
 const MIN_RATIO = 0.15;
 const MAX_RATIO = 0.85;
 

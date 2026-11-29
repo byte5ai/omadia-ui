@@ -49,11 +49,11 @@ async function resolveVaultedSession(
   const stored = vault.load(origin);
   if (stored) return stored;
   try {
-    const ses = session.fromPartition('persist:omadia-auth');
-    const cookies = await ses.cookies.get({ url: origin, name: 'omadia_session' });
+    const ses = session.fromPartition('persist:idaria-auth');
+    const cookies = await ses.cookies.get({ url: origin, name: 'idaria_session' });
     const c = cookies[0];
     if (!c) return null;
-    const cookie = `omadia_session=${c.value}`;
+    const cookie = `idaria_session=${c.value}`;
     authDebug(`vault miss for ${origin} — lifting partition cookie`);
     const check = await validateSession(origin, cookie, authDebug);
     if (check !== null && !check.valid) {
@@ -275,7 +275,7 @@ ipcMain.handle(
 // embedded-web-window fallback — OIDC tenants and kernels without the
 // discovery endpoint; the acquired cookie lands in the same vault
 ipcMain.handle(IPC.authLoginBrowser, async (_e, opts: ConnectOptions) => {
-  const httpOrigin = opts.url.replace(/^ws/, 'http').replace(/\/omadia-ui\/canvas$/, '');
+  const httpOrigin = opts.url.replace(/^ws/, 'http').replace(/\/idaria-ui\/canvas$/, '');
   try {
     const cookie = await acquireSessionCookie(opts.loginUrl ?? httpOrigin);
     authDebug(`authLoginBrowser: captured cookie, vault save under ${wsToHttpOrigin(opts.url)}`);

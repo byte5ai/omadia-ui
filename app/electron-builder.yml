@@ -1,5 +1,5 @@
-appId: ai.omadia.ui
-productName: Omadia UI
+appId: ai.idaria.ui
+productName: idaria UI
 directories:
   output: dist
 files:
@@ -44,6 +44,6 @@ linux:
     - target: AppImage
       arch: [x64]
   category: Utility
-  # the npm package name (@omadia/ui-host-app) is not path-safe — electron-
+  # the npm package name (@idaria/ui-host-app) is not path-safe — electron-
   # builder uses it as the binary name unless overridden
-  executableName: omadia-ui
+  executableName: idaria-ui

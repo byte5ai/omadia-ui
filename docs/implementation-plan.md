@@ -1,7 +1,7 @@
-# Implementation Plan — Omadia UI
+# Implementation Plan — idaria UI
 
 > Bridge from `CONCEPT.md` v0.15 (sign-off-complete, four Codex rounds) to a
-> working v1. Phases, PR sequencing against `byte5ai/omadia`, the
+> working v1. Phases, PR sequencing against `byte5ai/idaria`, the
 > spike→production gate, cross-stream waitpoints, release stages, distribution.
 > Same discipline as [`docs/tech-stack.md`](tech-stack.md): strict reasoning,
 > explicit risks, falsification criteria. This document plans the work; it does
@@ -14,7 +14,7 @@ stack decided — **Electron**, validated by a two-milestone spike
 v0.3 (Lume, three palettes, five composition idioms). Five end-to-end
 walkthroughs (`docs/walkthroughs.md`) used here as release gates.
 
-**Method note.** §1 was produced by checking out `byte5ai/omadia` `origin/main`
+**Method note.** §1 was produced by checking out `byte5ai/idaria` `origin/main`
 at commit `83ef79b` (PR #166) into a read-only worktree and verifying every
 concept assumption the plan depends on, with `file:line` evidence. The concept
 was written against a much earlier state (the last concept-era reference points
@@ -23,12 +23,12 @@ is true at `83ef79b`, not on what the concept assumed.
 
 ---
 
-## 1. Pre-conditions verified against live omadia main
+## 1. Pre-conditions verified against live idaria main
 
 ### 1.1 What was checked, and how
 
 `origin/main` @ `83ef79b` was fetched and checked out detached at
-`/Users/customer/Projekte/omadia-mainverify` (read-only; the shared main tree
+`/Users/customer/Projekte/idaria-mainverify` (read-only; the shared main tree
 was never disturbed — see AGENTS.md worktree discipline in §1.5). Fifteen
 assumptions were verified independently against the actual code. The
 package-path reality is settled first because every later reference depends on
@@ -59,7 +59,7 @@ proposes or overlaps.
 | # | Assumption | Verdict | What shifted | Plan / PR impact |
 |---|---|---|---|---|
 | P1 | Plugin kinds = `agent`/`integration`/`channel`/`tool`/`extension` | **holds** | Single source of truth `middleware/src/api/admin-v1.ts:114-125`; registry MVP reused it | Five-kind set is safe verbatim. See §1.3 on the stale `extension` doc-comment (resolved). |
-| P2 | Capabilities incl. `embeddings@1` | **shifted-minor** | Real name is `embeddingClient@1` (`harness-embeddings/manifest.yaml:103`). `embeddings@1` exists only as a test fixture | Concept never actually requires embeddings; if Omadia UI ever does, use `embeddingClient@1`. Treat conditionally-published caps as legitimately `undefined`. |
+| P2 | Capabilities incl. `embeddings@1` | **shifted-minor** | Real name is `embeddingClient@1` (`harness-embeddings/manifest.yaml:103`). `embeddings@1` exists only as a test fixture | Concept never actually requires embeddings; if idaria UI ever does, use `embeddingClient@1`. Treat conditionally-published caps as legitimately `undefined`. |
 | P3 | `IncomingTurn` extendable with `tenantId?`/`target?`/`viewState?` | **additive-confirmed** | Defined once, `harness-channel-sdk/src/incoming.ts:6-20`; nothing collides | Additive, edits land only in `incoming.ts`. `TargetRef` must be introduced first (own slice) before `target?` compiles. |
 | P4 | `SemanticAnswer` + `surface?`; "interactive max 1"; 4 `OutgoingInteractive` variants | **additive-confirmed** | All correct. The max-1 cap is type-shape only (single optional field), **no runtime guard**. `OutgoingTopicAsk` is declared+exported but has **no producer** | `surface?` lands as the 10th optional field (`outgoing.ts:25-90`); the package's stated stability contract blesses additive optionals. |
 | P5 | `ChatStreamEvent` extendable with `surface_*` + `RevisionId` | **additive-confirmed** | 15 arms today, none `surface_*`; **no existing `revision`/`RevisionId` field to migrate** (`chatAgent.ts:411-541`) | Pure-additive. Drop any "migrate existing revision refs" step — `RevisionId` is greenfield. Budget exhaustiveness-switch updates in consumers (`orchestrator.ts`). |
@@ -71,7 +71,7 @@ proposes or overlaps.
 | P11 | Tool output `Promise<string>` + sentinel; add `structured?` + `writeCapabilities` | **new-surface-exists** | Main already shipped a structured **sub-agent** result union — `LocalSubAgentToolResult = {output, postcondition?}` (#130/#157). Native handler is still `Promise<string>`-only (the native extension `469ccd4` was dropped in the single-repo migration). `writeCapabilities` = zero hits | Align `structured?` with the existing `LocalSubAgentToolResult` shape rather than forking a parallel envelope. Native tools keep the `_pendingX` string idiom. `writeCapabilities` is genuinely new on `NativeToolSpec`. Concept feed-back. |
 | P12 | `lint`/`typecheck`/`test` exist and gate PRs | **holds** | Confirmed, richer: `node:test` via `tsx` (not vitest/jest); `npm run build` runs **before** the checks in CI; lint/typecheck use **hard-coded package lists**; Node pinned `22.x` | Pre-flight from `middleware/`: `npm ci --include=optional` → `npm run build` → `lint` → `typecheck` → `test`. A new package/dir must be appended to the lint glob **and** the typecheck `-w` chain or it escapes the gate. |
 | P13 | Conventional Commits + PR style | **holds** | `(#NNN)` is auto-appended by squash-merge (30/30); PR body `## What` / `## Test plan` / `## Intentionally unchanged` | `type(scope): subject`, lowercase imperative; scopes `(channels)`, `(orchestrator)`, etc. Do **not** hand-append `(#NNN)`. Verify commit-author email per `references/github_auth.md`. |
-| P14 | `AGENTS.md` governs process | **holds** | Real and hook-enforced: docs-in-the-same-PR mandatory; mandatory entry reading order; worktree-only; four Required checks | Hard constraints on every SDK PR (§1.5). **Critical conflict resolved there**: AGENTS.md forbids `Co-Authored-By` AI trailers in omadia core. |
+| P14 | `AGENTS.md` governs process | **holds** | Real and hook-enforced: docs-in-the-same-PR mandatory; mandatory entry reading order; worktree-only; four Required checks | Hard constraints on every SDK PR (§1.5). **Critical conflict resolved there**: AGENTS.md forbids `Co-Authored-By` AI trailers in idaria core. |
 | P15 | `crossChannelConversationMemory@1` is a hard requireable dep | **shifted-minor** | PR #100 is **merged** (2026-05-18) but **docs-only** — `docs/cross-channel-memory.md`, `Status: Proposed`, **zero code**, no provider plugins. The in-code `PlatformIdentity` is the pre-existing v1 passthrough, not the RFC capability | **Not a hard blocker.** Do not hard-`require` it (boot capability-resolution would fail). Omit from `requires`; late-resolve via `ctx.services.get` + InMemory fallback; cross-channel continuity is deferred/behind-flag. See §5. |
 
 ### 1.3 Where a verification caveat was itself wrong — the `extension` kind
@@ -79,15 +79,15 @@ proposes or overlaps.
 The P1 check surfaced a doc-comment in `admin-v1.ts:123-124`: *"`extension` …
 Reserved for Phase 4 (Verifier + KG). No runtime support yet."* Taken
 literally, that would block the concept outright, because the Tier-2
-`omadia-ui-orchestrator` is `kind: extension`. Cross-checking against actual
+`idaria-ui-orchestrator` is `kind: extension`. Cross-checking against actual
 manifests refutes the doc-comment: `harness-orchestrator`, `harness-memory`,
 `harness-verifier`, `harness-knowledge-graph-inmemory`, `harness-embeddings`,
 and `harness-orchestrator-extras` are **all** `kind: extension` and all run in
 production — and `harness-orchestrator` (kind `extension`) is exactly the plugin
-that **provides `chatAgent@1`**. The concept's `omadia-ui-orchestrator`
+that **provides `chatAgent@1`**. The concept's `idaria-ui-orchestrator`
 (`kind: extension`, provides `canvasChatAgent@1`) is therefore a direct,
 proven mirror of `harness-orchestrator`, not unsupported surface. The stale
-doc-comment is a minor omadia-core hygiene nit, recorded in §1.4, not a blocker.
+doc-comment is a minor idaria-core hygiene nit, recorded in §1.4, not a blocker.
 
 ### 1.4 Concept feed-back items (to feed back to `CONCEPT.md`, not silently patched here)
 
@@ -139,17 +139,17 @@ concept revision can close them.
    WebSocket today. The concept's "SDK changes" table and "Critical files" both
    omit the CoreApi extension that makes the canvas WebSocket possible. It is a
    first-class additive SDK change — see the new **PR-11** in §3 and its design
-   in §3.2. Until it lands, `omadia-ui-channel` can only advertise itself over
+   in §3.2. Until it lands, `idaria-ui-channel` can only advertise itself over
    an HTTP discovery route (#173).
 7. **Internal inconsistencies, cheap to close:** `TargetRef` is "ten variants"
    in the body but "eight variants" in the SDK-changes table (line ~1116);
    `README.md` / `tech-stack.md` still cite concept "v0.7" while the document is
-   v0.15; the stale `extension` doc-comment in omadia core (§1.3); the
+   v0.15; the stale `extension` doc-comment in idaria core (§1.3); the
    bare-vs-prefixed package paths in the SDK-changes table.
 
-### 1.5 Process constraints discovered (binding on every omadia-core PR)
+### 1.5 Process constraints discovered (binding on every idaria-core PR)
 
-`AGENTS.md` in omadia core is real and hook-enforced (`.hooks/pre-commit`,
+`AGENTS.md` in idaria core is real and hook-enforced (`.hooks/pre-commit`,
 `.hooks/pre-push`, server-side branch protection). The plan inherits these as
 hard gates, not preferences:
 
@@ -165,7 +165,7 @@ hard gates, not preferences:
   `web-ui`, `schema`, `audit`.
 - **No `Co-Authored-By` AI trailers** (`AGENTS.md:86`) — explicitly forbidden,
   including in templates. This **overrides** the host's global instruction to
-  append a Claude trailer **for omadia-core commits**. (This `omadia-ui` repo
+  append a Claude trailer **for idaria-core commits**. (This `idaria-ui` repo
   has no such rule; its concept history already carries trailers, so the plan
   document itself may keep one — but the SDK PRs must not.)
 - **Commit author** for `byte5ai/*`: `Christian Wendler <cwendler@byte5.de>`
@@ -179,24 +179,24 @@ hard gates, not preferences:
 
 Seven phases. Phases 1 (client spike) and 2 (server SDK PRs) are **parallel**
 work-streams — the spike runs against a stub server, the SDK PRs are additive
-omadia-core changes; neither blocks the other. They converge at Phase 4 (alpha).
+idaria-core changes; neither blocks the other. They converge at Phase 4 (alpha).
 Durations are bands for a small team (1–2 engineers per stream), not commitments.
 
 ### Phase 0 — Groundwork & protocol skeleton
 
 - **Goal.** Make both streams startable: pin the wire contract and the repo
-  shape, stand up CI for `omadia-ui`.
+  shape, stand up CI for `idaria-ui`.
 - **Deliverables.**
   - `docs/protocol/1.0.md` first draft: the boot handshake, the `surface_*`
     event envelope, the 24 primitives + traits, the local-ops catalog baseline,
     the sentinel envelope — drafted from the concept, marked "spike-mutable".
   - JSON Schemas for the primitive whitelist + surface-event envelope (the
     Tier-1 validator's source of truth) — enough for Walkthrough 1's primitives.
-  - Repo-shape decision recorded: sibling `byte5ai/omadia-ui` importing
-    `@omadia/channel-sdk` as a versioned dep (default) vs. eventual
-    `middleware/packages/omadia-ui-host-app/` workspace package — per
+  - Repo-shape decision recorded: sibling `byte5ai/idaria-ui` importing
+    `@idaria/channel-sdk` as a versioned dep (default) vs. eventual
+    `middleware/packages/idaria-ui-host-app/` workspace package — per
     `tech-stack.md` §"Repo-shape implication".
-  - `omadia-ui` CI scaffold (lint/typecheck/test + Electron build matrix), since
+  - `idaria-ui` CI scaffold (lint/typecheck/test + Electron build matrix), since
     the repo has none today.
 - **Dependencies.** None (concept is signed off).
 - **Falsification.** If the 24 primitives cannot be expressed as a closed JSON
@@ -241,10 +241,10 @@ Durations are bands for a small team (1–2 engineers per stream), not commitmen
   commitment). See §4 and §8.
 - **Duration.** ~2 weeks (the `tech-stack.md` band).
 
-### Phase 2 — omadia-core SDK extension PRs (server stream)
+### Phase 2 — idaria-core SDK extension PRs (server stream)
 
 - **Goal.** Land the additive SDK surface the Tier-2/Tier-1 plugins consume,
-  as a reviewable PR series against `byte5ai/omadia` main (full sequence in §3).
+  as a reviewable PR series against `byte5ai/idaria` main (full sequence in §3).
 - **Deliverables.** PRs 1–8 of §3 merged: `canvas` capability; `TargetRef`;
   `IncomingTurn` additive fields; `surface_*` family + `RevisionId`;
   `SemanticAnswer.surface` + `ChatTurnResult.surface`; `dispatchService` + boot
@@ -263,10 +263,10 @@ Durations are bands for a small team (1–2 engineers per stream), not commitmen
 
 ### Phase 3 — Tier-2 orchestrator + Tier-1 channel plugins
 
-- **Goal.** Stand up the two new omadia-core plugins so a real turn can flow
+- **Goal.** Stand up the two new idaria-core plugins so a real turn can flow
   client → channel → orchestrator → content agents → surface stream.
 - **Deliverables.**
-  - `middleware/packages/omadia-ui-orchestrator/` (`kind: extension`, manifest
+  - `middleware/packages/idaria-ui-orchestrator/` (`kind: extension`, manifest
     `provides: ["canvasChatAgent@1"]`; publishes at runtime under the **bare**
     key `'canvasChatAgent'`): UI Skill (composition-idiom library),
     per-`canvasSessionId` mutex, canvas cache, action routing, the Haiku-class
@@ -277,7 +277,7 @@ Durations are bands for a small team (1–2 engineers per stream), not commitmen
     orchestrator late-resolves the bare key
     `ctx.services.get('crossChannelConversationMemory')` per turn and falls back
     to in-memory conversation behaviour when it returns `undefined` (P15).
-  - `middleware/packages/omadia-ui-channel/` (`kind: channel`,
+  - `middleware/packages/idaria-ui-channel/` (`kind: channel`,
     `capabilities: [text, canvas]`, `dispatch_service: canvasChatAgent` — the
     **bare** runtime service key, not `@1`, because the registry does not strip
     versions, P9; the manifest key is snake_case to match `verify_signature`): WebSocket endpoint, auth reuse, `IncomingTurn` forming,
@@ -356,7 +356,7 @@ Durations are bands for a small team (1–2 engineers per stream), not commitmen
 
 ---
 
-## 3. PR sequence against `byte5ai/omadia` main
+## 3. PR sequence against `byte5ai/idaria` main
 
 The concept's §"Verification" already sketches a 9-step PR plan. The sequence
 below is the same intent, **re-ordered for dependency + review tractability and
@@ -364,14 +364,14 @@ corrected against `83ef79b`** (real paths, the P7 routing reality, the P9
 registry semantics, the P11 existing structured result). Each PR is one logical
 change with co-committed docs (§1.5), a `<70`-char conventional title, and the
 four Required checks green. The canvas-protocol document is **not** in this
-series — it lives in `byte5ai/omadia-ui` (§4/§9).
+series — it lives in `byte5ai/idaria-ui` (§4/§9).
 
 Conventions used below — **Risk**: L/M/H likelihood of review friction or
 rework. **Reviewer ask**: the objection to pre-empt in the PR body.
 
-**Landed so far** (against `byte5ai/omadia`, all four Required checks green): the
+**Landed so far** (against `byte5ai/idaria`, all four Required checks green): the
 additive interface foundation **PR-1..PR-5 shipped together as one cohesive
-types-only PR — [#167]** (`feat(channel-sdk): additive Omadia UI canvas interface
+types-only PR — [#167]** (`feat(channel-sdk): additive idaria UI canvas interface
 surface`); **PR-6 — [#168]** (`feat(channels): per-channel dispatch_service
 routing`); **PR-7a — [#169]** (`feat(orchestrator): canvas sentinel parsers +
 canvas-output gate` — the pure parsers + deny-by-default gate, **not yet wired**;
@@ -383,7 +383,7 @@ is **not** on `NativeToolSpec`, see §1.4 feed-back). **#167–#170 are merged t
 skeleton plugin publishing canvasChatAgent@1` — the Tier-2 plugin as a delegating
 skeleton; auto-discovered; composition deferred). Remaining: PR-9b+ (the real
 Tier-2 build — UI Skill, surface_* synthesis, mutex, cache, + PR-7b/writeCaps/
-structured wiring; gated on the Phase-1 spike), PR-10 (omadia-ui-channel).
+structured wiring; gated on the Phase-1 spike), PR-10 (idaria-ui-channel).
 
 | # | Title (conventional) | Scope (files + tests) | Depends on | Risk | Expected reviewer ask |
 |---|---|---|---|---|---|
@@ -392,11 +392,11 @@ structured wiring; gated on the Phase-1 spike), PR-10 (omadia-ui-channel).
 | PR-3 | `feat(channel-sdk): IncomingTurn additive fields tenantId/target/viewState` | `harness-channel-sdk/src/incoming.ts:6-20` (+ `index.ts` already re-exports); type tests proving classic-channel turns still compile with all three absent | PR-2 (`target?: TargetRef`) | **L** | "Promote to typed fields vs. carry in existing `metadata?`?" — document the choice (typed, for validator narrowing). |
 | PR-4 | `feat(channel-sdk): RevisionId opaque type + surface_* event family` | `harness-channel-sdk/src/chatAgent.ts:411-541` — add `surface_snapshot/patch/data_ref_created/data_ref_invalidated/action_result/local_action/error` + `surface_mutation_resolved`; new `RevisionId` branded type (greenfield — no migration); update every exhaustive `switch` consumer (`orchestrator.ts`) | PR-2 | **M** | "Exhaustiveness — does every consumer handle the new arms or default-ignore?" Show the `default` ignore proves clean for classic channels. |
 | PR-5 | `feat(channel-sdk): SemanticAnswer.surface + ChatTurnResult.surface` | `outgoing.ts:25-90` (10th optional field + `OutgoingSurface` type), `chatAgent.ts:250-326` (`ChatTurnResult.surface`), `toSemanticAnswer.ts` producer branch | PR-4 | **L** | "Does `surface` collide with the 'interactive max 1' rule?" — no; it's an independent sidecar (like `privacyReceipt`), not an `OutgoingInteractive`. |
-| PR-6 ✅ **landed (#168)** | `feat(channels): per-channel dispatch_service routing (Omadia UI)` | `admin-v1.ts` + `manifestLoader.ts` (additive `channel.dispatch_service?` + `canvas_protocol_version?`, snake_case to match `verify_signature`), boot wiring `middleware/src/index.ts` (`createOrchestratorDispatcher` resolves the service **per turn keyed by `turn.channelId`** from `pluginCatalog`, default `'chatAgent'`); `coreApi.ts` threads `channelId`. **`dispatch_service` holds the bare runtime key (`canvasChatAgent`), not `@1`** (P9 — registry does not strip). Tests: dispatch routes turn → second registered bare service; classic channel still routes to `chatAgent` | PR-1 | **H** | **The architecture question (P7):** "Why a new `dispatch_service` string instead of reusing the shipped `OrchestratorRegistry`/`channelResolver@1`?" Pre-empt in the body — see §3.1. |
+| PR-6 ✅ **landed (#168)** | `feat(channels): per-channel dispatch_service routing (idaria UI)` | `admin-v1.ts` + `manifestLoader.ts` (additive `channel.dispatch_service?` + `canvas_protocol_version?`, snake_case to match `verify_signature`), boot wiring `middleware/src/index.ts` (`createOrchestratorDispatcher` resolves the service **per turn keyed by `turn.channelId`** from `pluginCatalog`, default `'chatAgent'`); `coreApi.ts` threads `channelId`. **`dispatch_service` holds the bare runtime key (`canvasChatAgent`), not `@1`** (P9 — registry does not strip). Tests: dispatch routes turn → second registered bare service; classic channel still routes to `chatAgent` | PR-1 | **H** | **The architecture question (P7):** "Why a new `dispatch_service` string instead of reusing the shipped `OrchestratorRegistry`/`channelResolver@1`?" Pre-empt in the body — see §3.1. |
 | PR-7 **(split)** | `feat(orchestrator): canvas-output capability + origin-gated canvas sentinel extractors` | **Split during build.** **PR-7a landed [#169]**: the pure parsers `parseToolEmitted{StructuredPayload,CanvasTree,Mutation}` + the deny-by-default `canvas-output` gate (`isCanvasOutputAuthorized`) as a self-contained `canvasSentinels.ts` module — no tool-loop wiring, zero behaviour change. **PR-7b deferred into PR-9**: wiring the gated extractors into the tool loop needs the boot-computed allow-set of `canvas-output` tools threaded into the orchestrator (cross-layer), which only has a consumer once the canvas tools exist (PR-9). Original full scope below. — **define the `canvas-output` tool capability** (the gate's vocabulary — `admin-v1.ts` permissions block + manifest validation; concept SDK-change "Document canvas-output tool capability"), since no earlier PR introduces it; then `orchestrator.ts:640-755` (new `parseToolEmitted{CanvasTree,StructuredPayload,Mutation}` mirroring the existing parsers) + `1176-1239` (per-turn `extractToolEmitted*` scans) + origin-metadata `{toolName,pluginId,declaredCapabilities}` carry-through (`~903-919`); reject sentinels whose origin lacks `canvas-output`. Tests: malformed-JSON tolerance; **positive** (declared origin accepted) **and negative** (undeclared origin rejected) origin-gating; existing `_pendingUserChoice`/`RoutineList` unchanged | PR-4 | **M** | "Does origin-gating change existing `_pendingUserChoice`/`RoutineList` behaviour?" — no; existing keys untouched. |
 | PR-8 | `feat(plugin-api): structured? envelope + writeCapabilities tool annotation` | extend `LocalSubAgentToolResult` (`localSubAgentTool.ts:32-41`) with optional `structured?` (do **not** fork a parallel envelope); `writeCapabilities` optional field on `NativeToolSpec` (`pluginContext.ts:347-365`); loader + system-prompt emission; doc in handoff §8. Tests: `structured?` round-trips through `localSubAgent.ts` downcast; `writeCapabilities` parses from manifest and the P-Class-D derivation table (update→`editable`, create→`canAddItems`, …) produces the expected per-field flags; absent annotation ⇒ read-only | — | **M** | "Native tools too?" — explicitly scope native-tool `structured?` **out** (handler is `Promise<string>`-only; the earlier native extension was dropped in migration); native tools keep `_pendingX`. |
-| PR-9 | `feat(orchestrator): omadia-ui-orchestrator extension plugin` | new `middleware/packages/omadia-ui-orchestrator/`; manifest `kind: extension`, `provides: ["canvasChatAgent@1"]`; **CCM omitted from `requires`** (late-resolved bare `ctx.services.get('crossChannelConversationMemory')` + in-memory fallback, P15); publish under **bare** key `'canvasChatAgent'` via a shared exported constant (mirror `CHAT_AGENT_SERVICE`); append package to lint glob + typecheck `-w` chain (P12). Tests: **plugin activates with no CCM provider registered** (boot test); `canvasChatAgent` resolves via bare `ctx.services.get` and `chatAgent` is left untouched (no `replace`) | PR-2, PR-4, PR-7, PR-8 | **M** | "Why not `replace('chatAgent')`?" — global swap / cross-channel bleed (P9); a separate bare key is correct. |
-| PR-10a ✅ **landed (#173)** | `feat(ui-channel): skeleton channel plugin (canvas surface)` | new `@omadia/ui-channel` (kind: channel, `capabilities: [text, canvas]`, `dispatch_service: canvasChatAgent`); auto-discovered; `activate` registers a `GET /omadia-ui/info` discovery route. The **WebSocket** part of PR-10 is blocked on **PR-11** (see §6c / §3.2) and the Electron client — so it split out as the skeleton | PR-1, PR-6, PR-9a | **M** | landed; 0 Codex findings |
+| PR-9 | `feat(orchestrator): idaria-ui-orchestrator extension plugin` | new `middleware/packages/idaria-ui-orchestrator/`; manifest `kind: extension`, `provides: ["canvasChatAgent@1"]`; **CCM omitted from `requires`** (late-resolved bare `ctx.services.get('crossChannelConversationMemory')` + in-memory fallback, P15); publish under **bare** key `'canvasChatAgent'` via a shared exported constant (mirror `CHAT_AGENT_SERVICE`); append package to lint glob + typecheck `-w` chain (P12). Tests: **plugin activates with no CCM provider registered** (boot test); `canvasChatAgent` resolves via bare `ctx.services.get` and `chatAgent` is left untouched (no `replace`) | PR-2, PR-4, PR-7, PR-8 | **M** | "Why not `replace('chatAgent')`?" — global swap / cross-channel bleed (P9); a separate bare key is correct. |
+| PR-10a ✅ **landed (#173)** | `feat(ui-channel): skeleton channel plugin (canvas surface)` | new `@idaria/ui-channel` (kind: channel, `capabilities: [text, canvas]`, `dispatch_service: canvasChatAgent`); auto-discovered; `activate` registers a `GET /idaria-ui/info` discovery route. The **WebSocket** part of PR-10 is blocked on **PR-11** (see §6c / §3.2) and the Electron client — so it split out as the skeleton | PR-1, PR-6, PR-9a | **M** | landed; 0 Codex findings |
 | **PR-11** (new — found building #173) | `feat(channel-sdk): WebSocket transport for channel plugins` | the CoreApi WS extension the concept omitted (§6c). channel-sdk: new `ChannelSocket` + `ChannelSocketHandler` + `CoreApi.registerWebSocket?` (additive, decoupled from `ws`). kernel: new `WebSocketRegistry` (mirrors `ExpressRouteRegistry` — per-channel scope + active-flag) hooking `server.on('upgrade')` at `index.ts:2592`; `createCoreApi` gains `webSockets`; `ws` dep added. Design in §3.2. **Built as PR #205 (CI green, unmerged).** Tests: upgrade routing by path, per-channel active-flag reject, deactivate closes sockets, no-WS-config is inert, auth-before-upgrade (401/403) | PR-3 (`IncomingTurn`) | **H** | "Does hooking `upgrade` conflict with anything? Where does session auth run — before or in the handler?" — resolved: no existing upgrade hook (single-owner); auth runs **pre-upgrade in the registry** — `verifySession` + the Entra `EmailWhitelist`, `401`/`403` before the `101` (mirrors `requireAuth`, **not** `resolveIdentity`). |
 | PR-10b | `feat(ui-channel): canvas WebSocket transport` | the real channel over PR-11's `registerWebSocket`: handshake (`offer`→`select`→`ack`), `IncomingTurn` forming (incl. `tenantId`/`target`/`viewState`), `surface_*` 1:1 fan-out, session auth on upgrade. Tests: handshake state machine (incl. version-mismatch downgrade-then-close); a turn routes to `canvasChatAgent`; one existing channel byte-for-byte unaffected | PR-11, PR-10a, PR-9a | **M** | "Does it touch any existing channel?" — `## Intentionally unchanged`. |
 
@@ -455,7 +455,7 @@ WebSocket, so this is a hard prerequisite for PR-10b. It is cleanly additive.
    ```
    The handler only ever receives an **already-authenticated** socket (see Auth);
    the verified `ChannelSessionClaims` (`subject` / `email` / `displayName` /
-   `provider` / `omadiaUserId?`) are handed in, so the channel never re-derives
+   `provider` / `idariaUserId?`) are handed in, so the channel never re-derives
    identity.
    and one new optional method on `CoreApi`:
    ```ts
@@ -469,7 +469,7 @@ WebSocket, so this is a hard prerequisite for PR-10b. It is cleanly additive.
    `activeByChannel` flag. `attach(server)` hooks `server.on('upgrade')`; on an
    upgrade it matches `req.url`'s path → if registered **and** the channel is
    active → **authenticates the request first** — there is no `cookie-parser` in
-   front of a raw `upgrade`, so the registry parses the `omadia_session` cookie by
+   front of a raw `upgrade`, so the registry parses the `idaria_session` cookie by
    hand and runs the *same* gate `requireAuth` enforces:
    `verifySession(token, sessionSigningKey)` (signature + expiry) plus the Entra
    `EmailWhitelist` check (an OIDC `entra` session whose email is no longer
@@ -506,7 +506,7 @@ narrow `send(string)`/`onMessage(string)` surface is sufficient — no binary or
 backpressure API needed in v1.
 
 **Auth — before the upgrade, not after, and identical to `requireAuth`.** The
-upgrade request carries the `omadia_session` cookie in `req.headers`. The WS auth
+upgrade request carries the `idaria_session` cookie in `req.headers`. The WS auth
 primitive is **not** `CoreApi.resolveIdentity` — that is channel-native user
 mapping (a passthrough), not session auth. The registry instead mirrors
 `requireAuth` exactly, **inside the `upgrade` handler, before `wss.handleUpgrade`**:
@@ -544,8 +544,8 @@ what is rewritten.
 | Spike artifact | Fate at v1 |
 |---|---|
 | Primitive renderer (HTML/CSS + component framework) | **Stays.** Extends from WT1's subset to all 24 primitives. |
-| Schema validator (types from `@omadia/channel-sdk` + JSON Schema) | **Stays.** Grows to the full whitelist; becomes the security-critical "no eval" boundary. |
-| WebSocket client + handshake state machine | **Stays.** Stub endpoint swaps for the real `omadia-ui-channel`; the handshake grammar is identical. |
+| Schema validator (types from `@idaria/channel-sdk` + JSON Schema) | **Stays.** Grows to the full whitelist; becomes the security-critical "no eval" boundary. |
+| WebSocket client + handshake state machine | **Stays.** Stub endpoint swaps for the real `idaria-ui-channel`; the handshake grammar is identical. |
 | Local-ops catalog (TS + WASM hot paths) | **Stays.** M2's three ops (`brush`/`blur`/`magic-wand`) extend to the v1.0 baseline catalog. |
 | Off-thread DataRef SHA-256 | **Stays.** Becomes the DataRef-lifecycle hashing. |
 
@@ -553,7 +553,7 @@ what is rewritten.
 
 | Spike artifact | Replaced by |
 |---|---|
-| Stub server replaying a pre-recorded WT1 sequence | Real Tier-2 `omadia-ui-orchestrator` over `omadia-ui-channel` (Phase 3). |
+| Stub server replaying a pre-recorded WT1 sequence | Real Tier-2 `idaria-ui-orchestrator` over `idaria-ui-channel` (Phase 3). |
 | Hard-coded WT1 primitive subset | Full 24-primitive renderer + composition idioms from the UI Skill. |
 | Ad-hoc local op params | Catalog negotiated via `handshake_select.localOperations`; Tier-2 routing + Tier-3 fallback. |
 | No security surface | HMAC `dataRef` signing, secret rotation, action whitelist (Phase 6). |
@@ -567,7 +567,7 @@ hot path, editor-catalog rescope, or a Tauri move with a hard per-OS-validation
 commitment), and Phase 4 waits on the rebuilt chassis. The renderer / validator /
 WS-client / catalog code is portable across that decision (`tech-stack.md`
 §"Reversibility" puts the shell rewrite at 4–8 weeks, mostly mechanical); the
-irreducible cost of a stack change is the permanent `@omadia/channel-sdk`
+irreducible cost of a stack change is the permanent `@idaria/channel-sdk`
 type-bridge, which is exactly why Electron is the default.
 
 ---
@@ -576,7 +576,7 @@ type-bridge, which is exactly why Electron is the default.
 
 | Dependency | State at `83ef79b` | Blocks | Proceed with | Hard waitpoint |
 |---|---|---|---|---|
-| **CCM** (`crossChannelConversationMemory@1`, PR #100) | Merged but **docs-only RFC**, `Status: Proposed`, zero code, no provider plugins (P15) | The cross-channel-continuity feature only ("Telegram → Omadia UI seamless") | **Stub.** Tier-2 manifest **omits CCM from `requires`** (a hard requirement of an unprovided capability blocks activation, `capabilityResolver.ts:104-132`); the orchestrator late-resolves the bare `ctx.services.get('crossChannelConversationMemory')` per turn and wires the RFC's `DurableConversationHistoryStore` → `InMemoryConversationHistoryStore` fallback when it is absent | The omadia-core CCM provider PR-sequence (platformIdentity provider → CCM provider → SDK adapter → per-channel opt-ins) must land before the continuity feature ships. **Not on the v1 critical path.** |
+| **CCM** (`crossChannelConversationMemory@1`, PR #100) | Merged but **docs-only RFC**, `Status: Proposed`, zero code, no provider plugins (P15) | The cross-channel-continuity feature only ("Telegram → idaria UI seamless") | **Stub.** Tier-2 manifest **omits CCM from `requires`** (a hard requirement of an unprovided capability blocks activation, `capabilityResolver.ts:104-132`); the orchestrator late-resolves the bare `ctx.services.get('crossChannelConversationMemory')` per turn and wires the RFC's `DurableConversationHistoryStore` → `InMemoryConversationHistoryStore` fallback when it is absent | The idaria-core CCM provider PR-sequence (platformIdentity provider → CCM provider → SDK adapter → per-channel opt-ins) must land before the continuity feature ships. **Not on the v1 critical path.** |
 | **Apple Dev — high5** | Active, fully documented in `references/apple_dev.md` (Developer ID cert, `.p12`, ASC API key, Team ID — identifiers kept in the reference, not here) | Nothing — signing is available now | **high5 signing through GA.** Spike binary, alpha/beta dogfood builds, and the GA release all sign+notarize with high5 | None. high5 carries the whole v1 lifecycle. |
 | **Apple Dev — byte5** | Account available since 2026-05-21 but **credentials not yet documented** (`references/apple_dev.md`) | Nothing for v1; only "byte5-branded signing" | **Defer.** Migration to byte5 is a **user decision** (brand vs. maintenance vs. trust-anchor), post-GA | If the user elects byte5 signing: a CI signing-identity swap (no codebase change), and a Gatekeeper/notarization re-quarantine caveat on the cert change. Needs the user to provide byte5 Apple ID / Team ID / cert first. |
 | **Designer hand-off** | `docs/visual-spec.md` v0.3 exists (Lume tokens, three palettes, five idioms, two-stop/donut glow) | Final visual polish only | **visual-spec tokens.** The renderer consumes abstract tokens; alpha/beta run on v0.3 | GA visual polish needs designer sign-off, in parallel with Phase 6. Not an implementation blocker. |
@@ -682,12 +682,12 @@ tied to the phase that exposes each one.
   `visual-spec.md` v0.3 tokens; it does not produce the final visual design.
 - **Marketing / brand assets.** Naming, landing pages, launch material are a
   separate work-stream.
-- **omadia-core internal work.** The omadia repo's own roadmap is out of scope —
+- **idaria-core internal work.** The idaria repo's own roadmap is out of scope —
   **except** the additive SDK extension PRs of §3, which are explicitly in scope
-  and land in `byte5ai/omadia`.
+  and land in `byte5ai/idaria`.
 - **The CCM core implementation.** `crossChannelConversationMemory@1` /
-  `platformIdentity@1` are an omadia-core RFC/PR-stream (PR #100, docs-only
-  today). Omadia UI only *consumes* the capability via a late-resolved optional
+  `platformIdentity@1` are an idaria-core RFC/PR-stream (PR #100, docs-only
+  today). idaria UI only *consumes* the capability via a late-resolved optional
   `ctx.services.get` with in-memory fallback (§5). Building it is not this plan.
 - **v2+ shared canvases.** The v1 forward-compat hooks (opaque `canvasOwnership`,
   opaque `RevisionId`, channel-as-fan-out, reserved `presence_*`, per-session
@@ -695,7 +695,7 @@ tied to the phase that exposes each one.
   CRDT/OT/locking choice, awareness UX, permissions, branching — is deferred,
   per `CONCEPT.md` §"Forward Compatibility".
 - **The protocol spec as a core deliverable.** `docs/protocol/1.0.md` is written
-  in **this** repo during the spike (Phase 0/1), not as an omadia-core PR.
+  in **this** repo during the spike (Phase 0/1), not as an idaria-core PR.
 
 ---
 
@@ -709,14 +709,14 @@ maintainer as a GitHub issue. Suggested phasing, smallest mergeable units first:
 
 | Phase | Deliverable | Where |
 |---|---|---|
-| **L0 — schemas** | JSON Schemas for the Lumen `behavior` section, the LX-AST node set, `scene`, `ports`/`wires`, the capability manifest; accept/reject fixtures | `docs/protocol/schema/` (this repo) → `omadia-canvas-protocol/1.1` |
+| **L0 — schemas** | JSON Schemas for the Lumen `behavior` section, the LX-AST node set, `scene`, `ports`/`wires`, the capability manifest; accept/reject fixtures | `docs/protocol/schema/` (this repo) → `idaria-canvas-protocol/1.1` |
 | **L1 — LX interpreter (Tier 1)** | deterministic AST evaluator with gas + frame ceiling, bounded iteration, seeded `random`/`now`; the extended whitelist validator | host app `app/src/renderer/` |
 | **L2 — `scene` primitive** | draw-list rasteriser (canvas2d first, WebGL behind it), token-only styling, buffer-native hit-testing → `TargetRef` | host app renderer |
 | **L3 — cadence & animation** | per-region `static`/`reactive`/`{tick}` dirty-tracking + rAF scheduling; declarative `animate` layer on the Lume effect vocabulary; reduced-motion | host app renderer |
 | **L4 — events & touch** | `tap`/`longPress`/`drag`/`pinch`/`swipe`/`key`/`tick`; 44 pt hit-targets; host gesture arbitration; input-modality handshake fields | host app + channel |
-| **L5 — capabilities broker (Tier 2)** | `persist`/`loadData`/`writeData`/`tiles`/`fetch`/`generateAsset`/`clipboard`; effect-classified brokering + confirmation gate; `surface_capability_*` events; asset transport + content-addressed cache | `omadia-ui-orchestrator` + `omadia-ui-channel` + `byte5ai/omadia` core connectors for `generateAsset` |
+| **L5 — capabilities broker (Tier 2)** | `persist`/`loadData`/`writeData`/`tiles`/`fetch`/`generateAsset`/`clipboard`; effect-classified brokering + confirmation gate; `surface_capability_*` events; asset transport + content-addressed cache | `idaria-ui-orchestrator` + `idaria-ui-channel` + `byte5ai/idaria` core connectors for `generateAsset` |
 | **L6 — ports & wires** | typed ports on primitives/Lumens, Tier-1 wire resolution, shared `viewState.selection` cross-element | host app + orchestrator |
-| **L7 — lifecycle & presets** | author-once/patch; `lumen-presets/**` + `lumen-state/**` stores; resolve-then-generate lookup; fork+patch; behaviour-idiom library in the UI Skill | `omadia-ui-orchestrator` |
+| **L7 — lifecycle & presets** | author-once/patch; `lumen-presets/**` + `lumen-state/**` stores; resolve-then-generate lookup; fork+patch; behaviour-idiom library in the UI Skill | `idaria-ui-orchestrator` |
 | **L8 — sharing** | `canvasOwnership` group extension + channel fan-out + import consent (rides the v2 shared-canvas hooks) | channel + orchestrator |
 | **L9 — reference Lumens** | an arcade game · interactive workflow · defrag-viz · map, traced end-to-end like `walkthroughs.md`; conformance fixtures | this repo |
 
@@ -726,7 +726,7 @@ gas/scene-perf calibration on the four reference Lumens; capability-consent UX.
 
 ---
 
-## Appendix — corrected critical-file map (omadia core @ `83ef79b`)
+## Appendix — corrected critical-file map (idaria core @ `83ef79b`)
 
 The concept's "Critical files" section with line numbers refreshed against live
 main. Line numbers drift; treat as starting points.
@@ -744,8 +744,8 @@ main. Line numbers drift; treat as starting points.
 | Sentinel extractors (+origin metadata, new keys) | `harness-orchestrator/src/orchestrator.ts:640-755,1176-1239` | Concept said `514-590,903-919` — **stale**. Two real sentinels, not three (P6). |
 | Structured tool result / `writeCapabilities` | `plugin-api/src/localSubAgentTool.ts:32-41`; `plugin-api/src/pluginContext.ts:347-365` | `LocalSubAgentToolResult` already exists (P11); extend it. |
 | `memoryStore@1` (filesystem, no CAS) | `harness-memory/src/{plugin.ts:53-56,filesystem.ts:72-76}`; `plugin-api/src/pluginContext.ts:715-732` | Holds (P10). |
-| New Tier-2 plugin | `middleware/packages/omadia-ui-orchestrator/` (new) | `kind: extension`, mirrors `harness-orchestrator` (§1.3). |
-| New Tier-1 server plugin | `middleware/packages/omadia-ui-channel/` (new) | `kind: channel`, `capabilities: [text, canvas]`. |
+| New Tier-2 plugin | `middleware/packages/idaria-ui-orchestrator/` (new) | `kind: extension`, mirrors `harness-orchestrator` (§1.3). |
+| New Tier-1 server plugin | `middleware/packages/idaria-ui-channel/` (new) | `kind: channel`, `capabilities: [text, canvas]`. |
 
-**This repo (`byte5ai/omadia-ui`):** `CONCEPT.md`; `docs/protocol/1.0.md` (spike);
+**This repo (`byte5ai/idaria-ui`):** `CONCEPT.md`; `docs/protocol/1.0.md` (spike);
 the Tier-1 Host App source (Electron); `docs/spike-report.md` (Phase 1 output).

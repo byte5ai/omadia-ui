@@ -12,11 +12,11 @@ export type { PairingAuth, PairingDescriptor } from '../shared/ipc.js';
  * The server owns the mapping "human-facing URL → transport URL". This module
  * turns whatever the user can reasonably type into the one unified descriptor
  * the connect code consumes, so the renderer never has to know the
- * `wss://…/omadia-ui/canvas` shape:
+ * `wss://…/idaria-ui/canvas` shape:
  *
  *   - a bare host / `https://host` / `http://host`  → GET the discovery
  *     endpoint on that origin and read back an absolute `wsUrl` + auth;
- *   - a full `ws(s)://…/omadia-ui/canvas` transport URL → used verbatim (the
+ *   - a full `ws(s)://…/idaria-ui/canvas` transport URL → used verbatim (the
  *     manual fallback for debugging / exotic setups), no network round-trip.
  *
  * Electron-free on purpose so the node test suite exercises it directly
@@ -24,9 +24,9 @@ export type { PairingAuth, PairingDescriptor } from '../shared/ipc.js';
  */
 
 const TIMEOUT_MS = 5000;
-const CANVAS_WS_PATH = '/omadia-ui/canvas';
-const WELL_KNOWN_PATH = '/.well-known/omadia-ui';
-const INFO_PATH = '/omadia-ui/info';
+const CANVAS_WS_PATH = '/idaria-ui/canvas';
+const WELL_KNOWN_PATH = '/.well-known/idaria-ui';
+const INFO_PATH = '/idaria-ui/info';
 
 const fetchJson = (url: string): Promise<Response> =>
   fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'manual' });
@@ -57,7 +57,7 @@ function prefersHttp(host: string): boolean {
 /**
  * Turn user input into the ordered list of HTTP origins to probe. An explicit
  * scheme is honoured as-is; a bare host gets a best-guess scheme with the
- * other scheme as a fallback (so a self-hoster typing `omadia.example.com`
+ * other scheme as a fallback (so a self-hoster typing `idaria.example.com`
  * still pairs whether or not they front it with TLS).
  */
 export function candidateOrigins(input: string): string[] {
@@ -139,7 +139,7 @@ function parseAuth(raw: unknown): PairingAuth {
   };
 }
 
-/** Adapt the legacy `/omadia-ui/info` shape into a descriptor. */
+/** Adapt the legacy `/idaria-ui/info` shape into a descriptor. */
 function parseInfo(
   origin: string,
   body: Record<string, unknown>,
@@ -159,7 +159,7 @@ function parseInfo(
     typeof body['protocolVersions'][0] === 'string'
       ? (body['protocolVersions'][0] as string)
       : '1.0';
-  // `/omadia-ui/info` carries no auth block — leave it `unknown` so the caller
+  // `/idaria-ui/info` carries no auth block — leave it `unknown` so the caller
   // keeps probing `/api/v1/auth/providers` as before.
   return { wsUrl, protocolVersion, auth: { mode: 'unknown' } };
 }
@@ -176,7 +176,7 @@ async function probeOrigin(origin: string): Promise<PairingDescriptor | null> {
   } catch {
     /* fall through to the legacy alias */
   }
-  // Back-compat: older hosts only expose `/omadia-ui/info`.
+  // Back-compat: older hosts only expose `/idaria-ui/info`.
   try {
     const res = await fetchJson(`${origin}${INFO_PATH}`);
     if (res.ok) {

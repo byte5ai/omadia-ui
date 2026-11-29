@@ -46,7 +46,7 @@ describe('desktopStore', () => {
 
   it('migrates the legacy single workspace into Desktop 1', () => {
     localStorage.setItem(
-      'omadia.ui-prefs.workspace',
+      'idaria.ui-prefs.workspace',
       JSON.stringify(splitLeaf(leaf('s1'), 's1', 'rows', 's2')),
     );
     const loaded = loadDesktops();
@@ -57,7 +57,7 @@ describe('desktopStore', () => {
 
   it('returns null when nothing valid is stored (invalid layout shapes dropped)', () => {
     localStorage.setItem(
-      'omadia.ui-prefs.desktops',
+      'idaria.ui-prefs.desktops',
       JSON.stringify({ desktops: [{ desktopId: 'd', layout: { kind: 'bogus' } }] }),
     );
     expect(loadDesktops()).toBeNull();
@@ -148,7 +148,7 @@ describe('Sidebar with desktop + canvas sections', () => {
     const html = renderToStaticMarkup(
       <Sidebar
         instances={[
-          { id: 'i1', name: 'Standard', serverUrl: 'ws://localhost:8080/omadia-ui/canvas', useAuth: false },
+          { id: 'i1', name: 'Standard', serverUrl: 'ws://localhost:8080/idaria-ui/canvas', useAuth: false },
         ]}
         activeInstanceId="i1"
         onSwitchInstance={() => {}}

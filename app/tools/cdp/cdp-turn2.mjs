@@ -22,11 +22,11 @@ const evalJs = async (expr) =>
   (await send('Runtime.evaluate', { expression: expr, returnByValue: true }))?.result?.value;
 
 await evalJs(`(() => {
-  const meta = JSON.parse(localStorage.getItem('omadia.ui-prefs.canvases'));
+  const meta = JSON.parse(localStorage.getItem('idaria.ui-prefs.canvases'));
   window.__active = meta.activeId;
   window.__events = [];
-  window.omadiaCanvas.onServerMessage((slotKey, m) => window.__events.push({ slot: slotKey.slice(0,6), t: m.type }));
-  window.omadiaCanvas.sendTurn(meta.activeId, { type: 'turn', turnId: crypto.randomUUID(), text: 'Zeige die offenen Kurse der nächsten Woche als Tabelle' });
+  window.idariaCanvas.onServerMessage((slotKey, m) => window.__events.push({ slot: slotKey.slice(0,6), t: m.type }));
+  window.idariaCanvas.sendTurn(meta.activeId, { type: 'turn', turnId: crypto.randomUUID(), text: 'Zeige die offenen Kurse der nächsten Woche als Tabelle' });
   return meta.activeId;
 })()`);
 

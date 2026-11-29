@@ -1,10 +1,10 @@
 # CI — typecheck, tests and a renderer build for every PR (and main).
 #
 # Protocol contract note: schemas + fixtures are NOT committed (no-drift
-# policy — they sync from the omadia monorepo's @omadia/canvas-core). When
-# the OMADIA_REPO_TOKEN secret is configured, the canonical contract is
+# policy — they sync from the idaria monorepo's @idaria/canvas-core). When
+# the IDARIA_REPO_TOKEN secret is configured, the canonical contract is
 # checked out and the full parity suite runs. Without it, the build falls
-# back to the committed pre-compiled validator (OMADIA_SCHEMA_OPTIONAL=1)
+# back to the committed pre-compiled validator (IDARIA_SCHEMA_OPTIONAL=1)
 # and the fixture-parity suite skips itself.
 name: CI
 
@@ -17,23 +17,23 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      OMADIA_SCHEMA_OPTIONAL: '1'
-      OMADIA_REPO: ${{ github.workspace }}/omadia
+      IDARIA_SCHEMA_OPTIONAL: '1'
+      IDARIA_REPO: ${{ github.workspace }}/idaria
       # secrets are not addressable in step-level `if` — hoist into env first
-      OMADIA_CONTRACT_TOKEN: ${{ secrets.OMADIA_REPO_TOKEN }}
+      IDARIA_CONTRACT_TOKEN: ${{ secrets.IDARIA_REPO_TOKEN }}
     defaults:
       run:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
 
-      - name: Checkout canvas-core contract (optional — needs OMADIA_REPO_TOKEN)
-        if: ${{ env.OMADIA_CONTRACT_TOKEN != '' }}
+      - name: Checkout canvas-core contract (optional — needs IDARIA_REPO_TOKEN)
+        if: ${{ env.IDARIA_CONTRACT_TOKEN != '' }}
         uses: actions/checkout@v4
         with:
-          repository: byte5ai/omadia
-          token: ${{ env.OMADIA_CONTRACT_TOKEN }}
-          path: omadia
+          repository: byte5ai/idaria
+          token: ${{ env.IDARIA_CONTRACT_TOKEN }}
+          path: idaria
           sparse-checkout: middleware/packages/canvas-core
 
       - uses: actions/setup-node@v4

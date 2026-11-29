@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: Lume Visual Spec
-  text: The material behind Omadia UI
+  text: The material behind idaria UI
   tagline: >-
     Light-as-material design system — tokens, primitives, and composition idioms.
     Versioned and authored, reconstructed from git history.
@@ -21,7 +21,7 @@ hero:
       rel: noreferrer
     - theme: alt
       text: View on GitHub
-      link: https://github.com/byte5ai/omadia-ui/blob/main/docs/visual-spec.md
+      link: https://github.com/byte5ai/idaria-ui/blob/main/docs/visual-spec.md
 
 features:
   - icon: 💡

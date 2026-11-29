@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { validateTree } from '../../src/renderer/src/validate/validator.js';
 
 // Parity anchor: every canonical primitive fixture (synced from
-// @omadia/canvas-core via scripts/sync-canvas-schema.mjs) must validate against
+// @idaria/canvas-core via scripts/sync-canvas-schema.mjs) must validate against
 // this renderer's pre-compiled validator. It is the same fixture set the mobile
 // renderer runs, so a primitive shape the desktop validator would reject — i.e.
 // schema drift between the two renderers — fails here.
@@ -15,7 +15,7 @@ const fixturesDir = join(
 );
 const readFixtureFiles = (): string[] =>
   readdirSync(fixturesDir).filter((f: string) => f.endsWith('.json'));
-const schemaOptional = process.env.OMADIA_SCHEMA_OPTIONAL === '1';
+const schemaOptional = process.env.IDARIA_SCHEMA_OPTIONAL === '1';
 const files: string[] = (() => {
   if (!schemaOptional) {
     return readFixtureFiles();
@@ -28,7 +28,7 @@ const files: string[] = (() => {
 })();
 const skipReason: string | null =
   schemaOptional && files.length === 0
-    ? 'skipped: OMADIA_SCHEMA_OPTIONAL=1 and docs/protocol/fixtures is missing or empty'
+    ? 'skipped: IDARIA_SCHEMA_OPTIONAL=1 and docs/protocol/fixtures is missing or empty'
     : null;
 const describeFixtures = skipReason ? describe.skip : describe;
 

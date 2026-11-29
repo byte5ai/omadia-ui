@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 /**
- * Session persistence for the native login (issue #7): the `omadia_session`
+ * Session persistence for the native login (issue #7): the `idaria_session`
  * cookie per server origin, encrypted at rest via Electron `safeStorage`
  * (Keychain-backed on macOS). Without OS encryption the vault degrades to
  * in-memory — a session then lasts one app run, never plaintext on disk.

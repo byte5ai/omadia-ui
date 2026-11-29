@@ -1,6 +1,6 @@
 /**
- * Dev/test stand-in for omadia-ui-channel: serves the canvas WebSocket at
- * /omadia-ui/canvas, runs the offer→select→ack handshake, and replays the
+ * Dev/test stand-in for idaria-ui-channel: serves the canvas WebSocket at
+ * /idaria-ui/canvas, runs the offer→select→ack handshake, and replays the
  * Walkthrough-1 recording once per incoming `turn`. No auth — local dev only.
  */
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ function stamp(message: Record<string, unknown>, turnId: string, canvasSessionId
 }
 
 export function startStubServer(port = 0): Promise<{ port: number; close: () => Promise<void> }> {
-  const wss = new WebSocketServer({ port, path: '/omadia-ui/canvas' });
+  const wss = new WebSocketServer({ port, path: '/idaria-ui/canvas' });
 
   wss.on('connection', (ws: WebSocket) => {
     const handshakeId = `hs-${Math.random().toString(36).slice(2)}`;
@@ -96,6 +96,6 @@ export function startStubServer(port = 0): Promise<{ port: number; close: () => 
 const argv1 = process.argv[1];
 if (argv1 && import.meta.url.endsWith(argv1.split('/').pop() ?? '')) {
   void startStubServer(8181).then(({ port }) =>
-    console.log(`omadia-ui stub server: ws://127.0.0.1:${port}/omadia-ui/canvas`),
+    console.log(`idaria-ui stub server: ws://127.0.0.1:${port}/idaria-ui/canvas`),
   );
 }

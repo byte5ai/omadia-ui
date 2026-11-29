@@ -1,6 +1,6 @@
-# Omadia UI — Iconography (proposal)
+# idaria UI — Iconography (proposal)
 
-> **Icons are first-class GUI vocabulary — 40 years of evidence — and Omadia's
+> **Icons are first-class GUI vocabulary — 40 years of evidence — and idaria's
 > generative layer currently has none of it.** This proposal closes the gap:
 > an additive protocol affordance (icon trait + opaque `iconRef`), a swappable
 > `iconResolver@1` capability with three sources (`app:` / `lib:` / `gen:`), and
@@ -128,7 +128,7 @@ shared-canvas forward-compat rules).
 
 ## 4. `iconResolver@1` — resolution capability
 
-A Tier-1 service (Omadia `ctx.services.provide/get/replace`) that turns an
+A Tier-1 service (idaria `ctx.services.provide/get/replace`) that turns an
 `IconRef` into a rendered glyph. Contract:
 
 ```

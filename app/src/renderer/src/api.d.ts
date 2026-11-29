@@ -1,8 +1,8 @@
-import type { OmadiaCanvasApi } from '../../shared/ipc.js';
+import type { IdariaCanvasApi } from '../../shared/ipc.js';
 
 declare global {
   interface Window {
-    omadiaCanvas: OmadiaCanvasApi;
+    idariaCanvas: IdariaCanvasApi;
   }
 }
 export {};

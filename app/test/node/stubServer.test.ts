@@ -14,7 +14,7 @@ afterAll(async () => {
 
 describe('stub server (WT1 replay)', () => {
   it('handshakes and replays a schema-valid WT1 sequence', async () => {
-    const ws = new WebSocket(`ws://127.0.0.1:${server.port}/omadia-ui/canvas`);
+    const ws = new WebSocket(`ws://127.0.0.1:${server.port}/idaria-ui/canvas`);
     const received: ServerMessage[] = [];
 
     await new Promise<void>((resolve, reject) => {

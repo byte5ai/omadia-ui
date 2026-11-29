@@ -5,7 +5,7 @@ import { avatarSrc, initialsOf } from './store/speakerView.js';
 /**
  * Agents in the UI (issue #52, spec 2042 §5.3, INV-1/4): every agent shows as
  * a name with an avatar, in the picker, in the pane bar of its canvas and on
- * every answer. Never a bare "omadia".
+ * every answer. Never a bare "idaria".
  */
 
 interface AvatarProps {

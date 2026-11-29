@@ -22,10 +22,10 @@ import { fileURLToPath } from 'node:url';
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SITE_DIR, '..');
 const SPEC_PATH = 'docs/visual-spec.md'; // path within the repo (stable across history)
-const GH = 'https://github.com/byte5ai/omadia-ui';
+const GH = 'https://github.com/byte5ai/idaria-ui';
 // Same default as .vitepress/config.mts. VitePress does NOT prepend base to raw
 // HTML anchors, so the preview links below must carry it themselves.
-const BASE = process.env.DOCS_BASE ?? '/omadia-ui/';
+const BASE = process.env.DOCS_BASE ?? '/idaria-ui/';
 
 // Newest first. `commit: null` means "current working tree" (the live latest).
 // Commit→version mapping verified against `git log --follow -- docs/visual-spec.md`.

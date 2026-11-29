@@ -68,7 +68,7 @@
 
 - `docs/lumens-spec.md` §7: `expose` says neighbours may read published fields by shared `DataRef` + stable IDs, but no addressing syntax, privacy boundary, or authorization rule is specified. Fix: require explicit reader declarations or wires, and define the exact lookup/read grammar.
 
-- `docs/lumens-spec.md` §3.1/§11: `colorMode:"free"` permits rendering arbitrary Omadia-looking UI inside the Lumen, enabling consent-modal/chrome spoofing despite the “chrome stays Lume” boundary. Fix: reserve host chrome/consent visual patterns and require an unforgeable Lumen boundary/attribution on external-effect prompts.
+- `docs/lumens-spec.md` §3.1/§11: `colorMode:"free"` permits rendering arbitrary idaria-looking UI inside the Lumen, enabling consent-modal/chrome spoofing despite the “chrome stays Lume” boundary. Fix: reserve host chrome/consent visual patterns and require an unforgeable Lumen boundary/attribution on external-effect prompts.
 
 **Medium**
 

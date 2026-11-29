@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import type { OmadiaInstance } from '../../shared/ipc.js';
+import type { IdariaInstance } from '../../shared/ipc.js';
 import type { CanvasSlotMeta } from './store/canvasSlots.js';
 import type { DesktopMeta } from './store/desktopStore.js';
 
 interface Props {
-  /** configured omadia servers — the bottom-left instance switcher */
-  instances: OmadiaInstance[];
+  /** configured idaria servers — the bottom-left instance switcher */
+  instances: IdariaInstance[];
   activeInstanceId?: string;
   /** switch + full re-fetch against the selected server */
   onSwitchInstance: (instanceId: string) => void;
@@ -228,7 +228,7 @@ export function Sidebar({
       <button type="button" className="lume-sidebar-add" onClick={onAdd} title="Neuer Canvas">
         + Neuer Canvas
       </button>
-      {/* instance switcher — bottom-left: which omadia this surface talks
+      {/* instance switcher — bottom-left: which idaria this surface talks
           to. Switching re-fetches EVERYTHING against the selected server. */}
       {activeInstance && (
         <div className="lume-instance-switcher">
@@ -267,7 +267,7 @@ export function Sidebar({
           <button
             type="button"
             className="lume-instance-chip"
-            title={`Omadia-Instanz: ${activeInstance.serverUrl}`}
+            title={`idaria-Instanz: ${activeInstance.serverUrl}`}
             aria-expanded={instancesOpen}
             onClick={() => setInstancesOpen((o) => !o)}
           >

@@ -21,7 +21,7 @@ describe('CanvasSocket', () => {
     let persisted: string | undefined;
 
     const socket = new CanvasSocket({
-      url: `ws://127.0.0.1:${server.port}/omadia-ui/canvas`,
+      url: `ws://127.0.0.1:${server.port}/idaria-ui/canvas`,
       localOperations: [],
       session: {
         load: () => persisted,
@@ -107,7 +107,7 @@ describe('CanvasSocket session end (#1262 close codes)', () => {
     const srv = await startSessionEndingServer(code);
     const statuses: ConnectionStatus[] = [];
     const socket = new CanvasSocket({
-      url: `ws://127.0.0.1:${srv.port}/omadia-ui/canvas`,
+      url: `ws://127.0.0.1:${srv.port}/idaria-ui/canvas`,
       localOperations: [],
       session: { load: () => undefined, save: () => undefined },
       onMessage: () => undefined,
@@ -129,7 +129,7 @@ describe('CanvasSocket session end (#1262 close codes)', () => {
     const srv = await startSessionEndingServer(1011);
     const statuses: ConnectionStatus[] = [];
     const socket = new CanvasSocket({
-      url: `ws://127.0.0.1:${srv.port}/omadia-ui/canvas`,
+      url: `ws://127.0.0.1:${srv.port}/idaria-ui/canvas`,
       localOperations: [],
       session: { load: () => undefined, save: () => undefined },
       onMessage: () => undefined,
@@ -165,7 +165,7 @@ describe('CanvasSocket turn frame (spec 2042 criterion 1)', () => {
     });
     const statuses: ConnectionStatus[] = [];
     const socket = new CanvasSocket({
-      url: `ws://127.0.0.1:${(wss.address() as AddressInfo).port}/omadia-ui/canvas`,
+      url: `ws://127.0.0.1:${(wss.address() as AddressInfo).port}/idaria-ui/canvas`,
       localOperations: [],
       session: { load: () => undefined, save: () => undefined },
       onMessage: () => undefined,
