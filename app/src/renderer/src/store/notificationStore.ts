@@ -13,7 +13,7 @@ export interface UiNotification extends NotificationMsg {
   dismissed: boolean;
 }
 
-const STORAGE_KEY = 'omadia.ui-prefs.notifications';
+const STORAGE_KEY = 'idaria.ui-prefs.notifications';
 const MAX_HISTORY = 100;
 /** default toast lifetime when the server sent none */
 export const DEFAULT_TOAST_TTL_MS = 6000;

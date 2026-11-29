@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { AppSettings, OmadiaInstance } from '../shared/ipc.js';
+import type { AppSettings, IdariaInstance } from '../shared/ipc.js';
 
 export interface SettingsStore {
   load(): AppSettings | null;
@@ -34,7 +34,7 @@ function buildInstance(
   serverUrl: string,
   useAuth: boolean,
   loginUrl?: string,
-): OmadiaInstance {
+): IdariaInstance {
   return {
     id,
     name,
@@ -44,7 +44,7 @@ function buildInstance(
   };
 }
 
-function buildSettings(instances: OmadiaInstance[], activeInstanceId: string): AppSettings {
+function buildSettings(instances: IdariaInstance[], activeInstanceId: string): AppSettings {
   const activeInstance = instances.find((instance) => instance.id === activeInstanceId);
   if (!activeInstance) throw new Error(`invalid active instance id: ${activeInstanceId}`);
   return {
@@ -56,7 +56,7 @@ function buildSettings(instances: OmadiaInstance[], activeInstanceId: string): A
   };
 }
 
-function validateInstance(instance: OmadiaInstance): OmadiaInstance {
+function validateInstance(instance: IdariaInstance): IdariaInstance {
   if (!isNonEmptyString(instance.id)) throw new Error(`invalid instance id: ${instance.id}`);
   if (!isNonBlankString(instance.name)) throw new Error(`invalid instance name: ${instance.name}`);
   if (!isWsUrl(instance.serverUrl)) throw new Error(`invalid server url: ${instance.serverUrl}`);
@@ -72,7 +72,7 @@ function validateInstance(instance: OmadiaInstance): OmadiaInstance {
   );
 }
 
-function normalizeInstance(value: unknown): OmadiaInstance | null {
+function normalizeInstance(value: unknown): IdariaInstance | null {
   if (!isObject(value)) return null;
   const id = value.id;
   const name = value.name;
@@ -83,9 +83,9 @@ function normalizeInstance(value: unknown): OmadiaInstance | null {
   return buildInstance(id, name, serverUrl, value.useAuth === true, loginUrl);
 }
 
-function normalizeInstances(value: unknown): OmadiaInstance[] {
+function normalizeInstances(value: unknown): IdariaInstance[] {
   if (!Array.isArray(value)) return [];
-  const instances: OmadiaInstance[] = [];
+  const instances: IdariaInstance[] = [];
   const ids = new Set<string>();
   for (const entry of value) {
     const instance = normalizeInstance(entry);

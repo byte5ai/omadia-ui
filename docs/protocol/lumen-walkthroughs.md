@@ -258,7 +258,7 @@ game is accent-tinted; the 7-distinct-colours limitation noted earlier stands fo
 ```
 
 ✅ **§3.1 colour authority** — `brand` + declared `palette`; this Lumen's content
-renders in the customer's red/gold, Omadia chrome stays Lume.
+renders in the customer's red/gold, idaria chrome stays Lume.
 
 ### B.1 Cart edits — pure `state`, zero capabilities (the §6.3 proof)
 

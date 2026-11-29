@@ -19,7 +19,7 @@ export const PALETTE_META: Record<LumePalette, { name: string; story: string; sw
   atelier: { name: 'Atelier', story: 'Studio warmth', swatch: '#e0a26b' },
 };
 
-const STORAGE_KEY = 'omadia.ui-prefs.palette';
+const STORAGE_KEY = 'idaria.ui-prefs.palette';
 
 const isPalette = (v: unknown): v is LumePalette => LUME_PALETTES.includes(v as LumePalette);
 

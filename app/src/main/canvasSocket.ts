@@ -16,7 +16,7 @@ export interface SessionPersistence {
 
 export interface CanvasSocketOptions {
   url: string;
-  /** `omadia_session=…` header value; omit for the stub server */
+  /** `idaria_session=…` header value; omit for the stub server */
   cookie?: string;
   localOperations: string[];
   session: SessionPersistence;
@@ -35,7 +35,7 @@ const SESSION_CLOSE_DETAIL: Readonly<Record<number, string>> = {
 };
 
 /**
- * Owns the WebSocket to omadia-ui-channel: handshake on every (re)connect,
+ * Owns the WebSocket to idaria-ui-channel: handshake on every (re)connect,
  * exponential-backoff reconnect, canvasSessionId persistence across sessions.
  * Resync (surfaceSeq gap / revision mismatch) = reconnect + re-select with the
  * same canvasSessionId — the v1 snapshot-re-request mechanism (protocol §5.1).

@@ -23,9 +23,9 @@ export interface DesktopMeta {
   updatedAt: number;
 }
 
-const STORAGE_KEY = 'omadia.ui-prefs.desktops';
+const STORAGE_KEY = 'idaria.ui-prefs.desktops';
 /** pre-desktop single-workspace key — migrated into Desktop 1 once */
-const LEGACY_WORKSPACE_KEY = 'omadia.ui-prefs.workspace';
+const LEGACY_WORKSPACE_KEY = 'idaria.ui-prefs.workspace';
 const COLOR_CYCLE = 6;
 const MAX_DESKTOPS = 24;
 

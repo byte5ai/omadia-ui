@@ -7,7 +7,7 @@ import {
   type AuthSessionInfo,
   type ConnectOptions,
   type ConnectionStatus,
-  type OmadiaCanvasApi,
+  type IdariaCanvasApi,
   type PairingDescriptor,
   type DiscoveredHost,
 } from '../shared/ipc.js';
@@ -30,7 +30,7 @@ const subscribeKeyed = <T>(
   };
 };
 
-const api: OmadiaCanvasApi = {
+const api: IdariaCanvasApi = {
   connect: (slotKey: string, opts: ConnectOptions) =>
     ipcRenderer.invoke(IPC.connect, slotKey, opts) as Promise<void>,
   disconnect: (slotKey: string) => ipcRenderer.invoke(IPC.disconnect, slotKey) as Promise<void>,
@@ -77,4 +77,4 @@ const api: OmadiaCanvasApi = {
     ipcRenderer.invoke(IPC.authLoginBrowser, opts) as Promise<AuthLoginResult>,
 };
 
-contextBridge.exposeInMainWorld('omadiaCanvas', api);
+contextBridge.exposeInMainWorld('idariaCanvas', api);

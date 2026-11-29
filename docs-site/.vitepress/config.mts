@@ -14,23 +14,23 @@ try {
   /* generator not run yet — keep the fallback */
 }
 
-// Project Pages live under /omadia-ui/. Override with DOCS_BASE=/ for a custom
-// domain (e.g. a CNAME to omadia.ai).
-const base = process.env.DOCS_BASE ?? '/omadia-ui/';
+// Project Pages live under /idaria-ui/. Override with DOCS_BASE=/ for a custom
+// domain (e.g. a CNAME to idaria.ai).
+const base = process.env.DOCS_BASE ?? '/idaria-ui/';
 
 export default defineConfig({
   base,
   lang: 'en-US',
-  title: 'Omadia UI — Lume Visual Spec',
+  title: 'idaria UI — Lume Visual Spec',
   description:
-    'The Lume visual specification for Omadia UI — light-as-material design system, '
+    'The Lume visual specification for idaria UI — light-as-material design system, '
     + 'design tokens, primitives, and composition idioms. Versioned and authored.',
   cleanUrls: true,
   lastUpdated: true,
   ignoreDeadLinks: true,
   head: [
     ['meta', { name: 'theme-color', content: '#1F8FA3' }], // Lagoon accent (spec §2.5.3)
-    ['meta', { property: 'og:title', content: 'Omadia UI — Lume Visual Spec' }],
+    ['meta', { property: 'og:title', content: 'idaria UI — Lume Visual Spec' }],
     ['meta', { property: 'og:type', content: 'website' }],
     // Three-register typography (§2.7): Geist · Source Serif 4 · Geist Mono — all OFL.
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
@@ -51,7 +51,7 @@ export default defineConfig({
       // Mockups are static files in public/mockups, not VitePress pages: target
       // _blank makes VitePress do a full navigation instead of SPA routing.
       { text: 'Mockup', link: '/mockups/agentic-desktop.html', target: '_blank', rel: 'noreferrer' },
-      { text: 'GitHub', link: 'https://github.com/byte5ai/omadia-ui' },
+      { text: 'GitHub', link: 'https://github.com/byte5ai/idaria-ui' },
     ],
     sidebar: [
       {
@@ -69,17 +69,17 @@ export default defineConfig({
     ],
     outline: { level: [2, 3], label: 'On this page' },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/byte5ai/omadia-ui' },
+      { icon: 'github', link: 'https://github.com/byte5ai/idaria-ui' },
     ],
     search: { provider: 'local' },
     editLink: {
-      pattern: 'https://github.com/byte5ai/omadia-ui/edit/main/docs/visual-spec.md',
+      pattern: 'https://github.com/byte5ai/idaria-ui/edit/main/docs/visual-spec.md',
       text: 'Edit the source spec on GitHub',
     },
     lastUpdatedText: 'Spec last updated',
     footer: {
       message: 'Lume Visual Specification · reconstructed from git history',
-      copyright: 'Omadia UI · byte5',
+      copyright: 'idaria UI · byte5',
     },
   },
 });

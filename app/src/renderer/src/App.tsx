@@ -68,9 +68,9 @@ import { PalettePicker } from './theme/PalettePicker.js';
 import { Workspace } from './Workspace.js';
 
 const DEFAULT_WS_URL: string =
-  import.meta.env.VITE_OMADIA_WS_URL ?? 'ws://127.0.0.1:8181/omadia-ui/canvas';
+  import.meta.env.VITE_IDARIA_WS_URL ?? 'ws://127.0.0.1:8181/idaria-ui/canvas';
 const DEFAULT_USE_AUTH =
-  import.meta.env.VITE_OMADIA_USE_AUTH === '1' || DEFAULT_WS_URL.startsWith('wss');
+  import.meta.env.VITE_IDARIA_USE_AUTH === '1' || DEFAULT_WS_URL.startsWith('wss');
 
 const toConnectOptions = (s: AppSettings): ConnectOptions => ({
   url: s.serverUrl,
@@ -166,7 +166,7 @@ export function App() {
   useEffect(() => {
     if (!desktopListSynced.current) return;
     const t = setTimeout(() => {
-      window.omadiaCanvas.saveDesktopList(
+      window.idariaCanvas.saveDesktopList(
         activeSlotIdRef.current,
         desktopsToWire(desktops, slotsRef.current),
       );
@@ -196,7 +196,7 @@ export function App() {
   // must never resurrect them before the shrunken registry put lands
   const deletedSessions = useRef(new Set<string>());
   // panes minted by a split that have not decided yet (issue #14): they show
-  // the chooser — "Ask Omadia" OR adopt an existing canvas (library look)
+  // the chooser — "Ask idaria" OR adopt an existing canvas (library look)
   const chooserSlots = useRef(new Set<string>());
   // desktop LVL2 sync: pushes wait for the first server merge; deleted
   // desktops stay dead while an in-flight merge could resurrect them
@@ -252,7 +252,7 @@ export function App() {
   }, [canvas.prose, showTurnLog]);
 
   useEffect(() => {
-    const offMsg = window.omadiaCanvas.onServerMessage((slotKey, msg) => {
+    const offMsg = window.idariaCanvas.onServerMessage((slotKey, msg) => {
       // notifications are OUT-OF-BAND from the canvas surface (issue #15)
       if (msg.type === 'notification') {
         setNotifications((l) => addNotification(l, msg, slotKey, Date.now()));
@@ -271,7 +271,7 @@ export function App() {
       if (msg.type === 'canvas_list') {
         canvasListSynced.current = true;
         // desktops sync once the canvas registry (and its slots) landed
-        window.omadiaCanvas.requestDesktopList(slotKey);
+        window.idariaCanvas.requestDesktopList(slotKey);
         const server = msg.canvases.filter((e) => !deletedSessions.current.has(e.sessionId));
         if (server.length > 0) {
           setSlots((prev) => {
@@ -358,9 +358,9 @@ export function App() {
           setSlots((p) => p.map((s) => (s.slotId === slotKey && s.title !== title ? { ...s, title } : s)));
         }
       }
-      if (resync) window.omadiaCanvas.requestResync(slotKey);
+      if (resync) window.idariaCanvas.requestResync(slotKey);
     });
-    const offStatus = window.omadiaCanvas.onStatus((slotKey, st) => {
+    const offStatus = window.idariaCanvas.onStatus((slotKey, st) => {
       statusBySlot.current.set(slotKey, st);
       // expired/missing kernel session (issue #7): surface the sign-in card
       // instead of a generic connection error — regardless of which slot hit it
@@ -397,11 +397,11 @@ export function App() {
             ),
           );
         }
-        window.omadiaCanvas.requestCanvasList(slotKey);
+        window.idariaCanvas.requestCanvasList(slotKey);
       }
       if (slotKey === activeSlotIdRef.current) setStatus(st);
     });
-    void window.omadiaCanvas.getSettings().then((saved) => {
+    void window.idariaCanvas.getSettings().then((saved) => {
       // instance switcher: prefs are namespaced per instance. When the
       // recorded namespace differs from the active instance (first run
       // after the update, switch from the setup card, external edit),
@@ -421,7 +421,7 @@ export function App() {
       }
       for (const slotId of leaves) {
         const slot = initialSlots.current.slots.find((s) => s.slotId === slotId);
-        void window.omadiaCanvas.connect(slotId, {
+        void window.idariaCanvas.connect(slotId, {
           ...toConnectOptions(saved),
           ...(slot?.sessionId ? { canvasSessionId: slot.sessionId } : { freshSession: true }),
         });
@@ -456,7 +456,7 @@ export function App() {
   // persist the candidate only once it actually connected (first 'ready')
   useEffect(() => {
     if (pending && status.state === 'ready') {
-      void window.omadiaCanvas.saveSettings(pending);
+      void window.idariaCanvas.saveSettings(pending);
       setSettings(pending);
       setPending(null);
       setShowSetup(false);
@@ -493,7 +493,7 @@ export function App() {
   useEffect(() => {
     if (!canvasListSynced.current) return;
     const t = setTimeout(() => {
-      window.omadiaCanvas.saveCanvasList(activeSlotIdRef.current, toRegistryEntries(slots));
+      window.idariaCanvas.saveCanvasList(activeSlotIdRef.current, toRegistryEntries(slots));
     }, 800);
     return () => clearTimeout(t);
   }, [slots, canvas.tree]);
@@ -505,7 +505,7 @@ export function App() {
   const ensureConnected = (slotId: string) => {
     if (!settings || connectedSlots.current.has(slotId)) return;
     const slot = slots.find((s) => s.slotId === slotId);
-    void window.omadiaCanvas.connect(slotId, {
+    void window.idariaCanvas.connect(slotId, {
       ...toConnectOptions(settings),
       ...(slot?.sessionId ? { canvasSessionId: slot.sessionId } : { freshSession: true }),
     });
@@ -558,7 +558,7 @@ export function App() {
     if (focusTarget && focusTarget !== activeSlotIdRef.current) focusSlot(focusTarget);
   };
 
-  /** New desktop: starts as a single chooser pane (ask Omadia or adopt). */
+  /** New desktop: starts as a single chooser pane (ask idaria or adopt). */
   const addDesktop = () => {
     if (!settings) return;
     const slot = newSlot(slots.length);
@@ -596,7 +596,7 @@ export function App() {
     const remaining = desktops.filter((d) => d.desktopId !== desktopId);
     setDesktops(remaining);
     if (desktopListSynced.current) {
-      window.omadiaCanvas.saveDesktopList(
+      window.idariaCanvas.saveDesktopList(
         activeSlotIdRef.current,
         desktopsToWire(remaining, slotsRef.current),
       );
@@ -611,7 +611,7 @@ export function App() {
   };
 
   /** New Column / New Row (issue #14): split the pane. The new pane takes
-   *  focus and shows the CHOOSER — ask Omadia fresh, or adopt an existing
+   *  focus and shows the CHOOSER — ask idaria fresh, or adopt an existing
    *  canvas (library look). */
   const splitPane = (targetSlotId: string, dir: SplitDir) => {
     if (!settings) return;
@@ -636,10 +636,10 @@ export function App() {
         const carrier = connectedSlots.current.has(pickedSlotId)
           ? pickedSlotId
           : activeSlotIdRef.current;
-        window.omadiaCanvas.saveCanvasList(carrier, toRegistryEntries(remaining));
+        window.idariaCanvas.saveCanvasList(carrier, toRegistryEntries(remaining));
       }
     }
-    void window.omadiaCanvas.disconnect(placeholderSlotId);
+    void window.idariaCanvas.disconnect(placeholderSlotId);
     slotStates.current.delete(placeholderSlotId);
     connectedSlots.current.delete(placeholderSlotId);
     statusBySlot.current.delete(placeholderSlotId);
@@ -676,9 +676,9 @@ export function App() {
         ? slotId
         : (remaining.find((s) => connectedSlots.current.has(s.slotId))?.slotId ??
           activeSlotIdRef.current);
-      window.omadiaCanvas.saveCanvasList(carrier, toRegistryEntries(remaining));
+      window.idariaCanvas.saveCanvasList(carrier, toRegistryEntries(remaining));
     }
-    void window.omadiaCanvas.disconnect(slotId);
+    void window.idariaCanvas.disconnect(slotId);
     slotStates.current.delete(slotId);
     connectedSlots.current.delete(slotId);
     statusBySlot.current.delete(slotId);
@@ -696,7 +696,7 @@ export function App() {
       setStatus({ state: 'connecting' });
       // every desktop's layout falls back to the fresh cold-start canvas
       setDesktops((prev) => prev.map((d) => ({ ...d, layout: leaf(fresh.slotId) })));
-      void window.omadiaCanvas.connect(fresh.slotId, {
+      void window.idariaCanvas.connect(fresh.slotId, {
         ...toConnectOptions(settings),
         freshSession: true,
       });
@@ -726,9 +726,9 @@ export function App() {
     if (!settings?.instances || instanceId === settings.activeInstanceId) return;
     if (!settings.instances.some((i) => i.id === instanceId)) return;
     const next: AppSettings = { ...settings, activeInstanceId: instanceId };
-    void window.omadiaCanvas
+    void window.idariaCanvas
       .saveSettings(next)
-      .then(() => window.omadiaCanvas.disconnectAll())
+      .then(() => window.idariaCanvas.disconnectAll())
       .catch(() => undefined)
       .then(() => {
         syncNamespace(instanceId);
@@ -785,7 +785,7 @@ export function App() {
       // every visible pane redials against the new server
       for (const slotId of collectSlotIds(layout)) {
         const slot = slots.find((s) => s.slotId === slotId);
-        void window.omadiaCanvas.connect(slotId, {
+        void window.idariaCanvas.connect(slotId, {
           ...toConnectOptions(candidate),
           ...(slot?.sessionId ? { canvasSessionId: slot.sessionId } : { freshSession: true }),
         });
@@ -793,7 +793,7 @@ export function App() {
     };
     // redial must run even if the teardown invoke rejects — a silently
     // dropped continuation here deadlocked the post-login transition
-    void window.omadiaCanvas.disconnectAll().then(redial, redial);
+    void window.idariaCanvas.disconnectAll().then(redial, redial);
   };
 
   // safety valve: a pending setup/sign-in that never reaches 'ready' must
@@ -818,7 +818,7 @@ export function App() {
       setPending(null);
       setStatus({ state: 'connecting' });
       const active = slots.find((s) => s.slotId === activeSlotIdRef.current);
-      void window.omadiaCanvas.connect(activeSlotIdRef.current, {
+      void window.idariaCanvas.connect(activeSlotIdRef.current, {
         ...toConnectOptions(settings),
         ...(active?.sessionId ? { canvasSessionId: active.sessionId } : { freshSession: true }),
       });
@@ -848,7 +848,7 @@ export function App() {
   // its start screen shows (the directory can change while the app runs)
   useEffect(() => {
     if (canvas.tree === null && status.state === 'ready') {
-      window.omadiaCanvas.requestAgents(activeSlotId);
+      window.idariaCanvas.requestAgents(activeSlotId);
     }
   }, [activeSlotId, status.state, canvas.tree === null]);
 
@@ -871,7 +871,7 @@ export function App() {
       return false;
     }
     if (turn.turnId) pendingTurnIds.current.set(activeSlotId, turn.turnId);
-    window.omadiaCanvas.sendTurn(activeSlotId, addressed);
+    window.idariaCanvas.sendTurn(activeSlotId, addressed);
     return true;
   };
 
@@ -886,7 +886,7 @@ export function App() {
     if (!agentId) return rejectWithoutAgent();
     const turnId = crypto.randomUUID();
     pendingTurnIds.current.set(activeSlotId, turnId);
-    window.omadiaCanvas.refreshCanvas(activeSlotId, {
+    window.idariaCanvas.refreshCanvas(activeSlotId, {
       type: 'canvas_refresh',
       turnId,
       agentId,
@@ -1054,7 +1054,7 @@ export function App() {
       if (!focused) {
         return <div className="lume-pane-empty">Leerer Canvas — klicken zum Fokussieren.</div>;
       }
-      // chooser pane (fresh split, issue #14): ask Omadia OR adopt an
+      // chooser pane (fresh split, issue #14): ask idaria OR adopt an
       // existing canvas — same card look as the library (#12)
       const isChooser = chooserSlots.current.has(slotId);
       const candidates = isChooser ? slots.filter((s) => s.slotId !== slotId) : [];
@@ -1138,7 +1138,7 @@ export function App() {
                 onClick={() => {
                   setStatus({ state: 'connecting' });
                   const active = slots.find((s) => s.slotId === activeSlotId);
-                  void window.omadiaCanvas.connect(activeSlotId, {
+                  void window.idariaCanvas.connect(activeSlotId, {
                     ...toConnectOptions(settings),
                     ...(active?.sessionId
                       ? { canvasSessionId: active.sessionId }
@@ -1252,7 +1252,7 @@ export function App() {
       />
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
       {/* instant feedback the moment a turn fires — the old view stays
-          (back-navigable), the lit strip says "omadia is working" */}
+          (back-navigable), the lit strip says "idaria is working" */}
       {canvas.turnPending && (
         <div className="lume-turn-progress" role="progressbar" aria-label="turn pending">
           <span className="lume-turn-progress-bar" />
@@ -1266,7 +1266,7 @@ export function App() {
           title="Laufenden Turn abbrechen"
           onClick={() => {
             const id = pendingTurnIds.current.get(activeSlotId);
-            if (id) window.omadiaCanvas.abortTurn(activeSlotId, id);
+            if (id) window.idariaCanvas.abortTurn(activeSlotId, id);
           }}
         >
           ✕ Abbrechen
@@ -1351,7 +1351,7 @@ export function App() {
           ))}
           <input
             className="lume-input lume-beam-field"
-            placeholder="Beam omadia about this…"
+            placeholder="Beam idaria about this…"
             value={beamDraft}
             onChange={(e) => setBeamDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -1437,7 +1437,7 @@ export function App() {
           const n = notifications.find((x) => x.id === id);
           setNotifications((l) => dismissNotification(l, id));
           // client-minted notices (e.g. turn interrupted) were never on the wire
-          if (n && !isLocalNotification(n)) window.omadiaCanvas.ackNotification(n.slotKey, id);
+          if (n && !isLocalNotification(n)) window.idariaCanvas.ackNotification(n.slotKey, id);
         }}
         onMarkAllRead={() => setNotifications((l) => markAllRead(l))}
         onAction={(n) => {
@@ -1455,7 +1455,7 @@ export function App() {
             if (sent) setCanvas((c) => startTurn(c));
           }
           setNotifications((l) => dismissNotification(l, n.id));
-          window.omadiaCanvas.ackNotification(n.slotKey, n.id);
+          window.idariaCanvas.ackNotification(n.slotKey, n.id);
         }}
       />
       {showLibrary && (

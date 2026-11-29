@@ -3,7 +3,7 @@ import type { DiscoveredHost } from '../shared/ipc.js';
 /**
  * LAN discovery — client browser half (#293, Scenario A).
  *
- * Browses the `_omadia._tcp` services the middleware advertises and normalises
+ * Browses the `_idaria._tcp` services the middleware advertises and normalises
  * each into a {@link DiscoveredHost}. The renderer shows them in a picker; on
  * click the address flows through the same HTTP discovery as a typed host, so
  * this module only has to find hosts — not resolve descriptors.
@@ -69,7 +69,7 @@ interface BonjourLike {
 }
 
 /**
- * Start browsing `_omadia._tcp`. `onUpdate` is called with the full current
+ * Start browsing `_idaria._tcp`. `onUpdate` is called with the full current
  * host list (de-duped by id) on every up/down. Returns a handle whose `stop()`
  * tears the browser down. Never throws — on any failure it logs and the list
  * simply stays empty.
@@ -92,7 +92,7 @@ export async function startMdnsBrowser(
       return { stop() {} };
     }
     const bonjour = new Ctor();
-    const browser = bonjour.find({ type: 'omadia', protocol: 'tcp' });
+    const browser = bonjour.find({ type: 'idaria', protocol: 'tcp' });
     browser.on('up', (svc) => {
       const host = normalizeService(svc);
       if (host) {
@@ -104,7 +104,7 @@ export async function startMdnsBrowser(
       const host = normalizeService(svc);
       if (host && found.delete(host.id)) emit();
     });
-    log('[pairing/mdns-browser] browsing _omadia._tcp');
+    log('[pairing/mdns-browser] browsing _idaria._tcp');
     return {
       stop() {
         try {

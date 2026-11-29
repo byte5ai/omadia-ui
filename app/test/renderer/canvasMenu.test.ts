@@ -84,7 +84,7 @@ describe('canvasMenu', () => {
 
   it('returns null and removes the key when storage contains corrupt JSON', () => {
     const sessionId = 'session-c';
-    const key = `omadia.ui-menu.${sessionId}`;
+    const key = `idaria.ui-menu.${sessionId}`;
     localStorage.setItem(key, '{not-json');
     expect(loadStoredMenu(sessionId)).toBeNull();
     expect(localStorage.getItem(key)).toBeNull();

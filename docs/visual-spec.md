@@ -1,4 +1,4 @@
-# Omadia UI — Visual Specification
+# idaria UI — Visual Specification
 
 > **Material: Lume — light-as-material.** Three user-bindable palettes
 > (Petrol · Atelier · Lagoon, Lagoon = default). **Three-register typography**:
@@ -123,18 +123,18 @@ sidebars, Slack.
 
 Apple has never shipped "colors and shadows"; each generation has shipped a
 named material with physical properties (Aqua → frosted glass → spatial glass
-→ Liquid Glass). The current Omadia v0.1 spec adopted tokens in the
+→ Liquid Glass). The current idaria v0.1 spec adopted tokens in the
 Linear/Notion lineage — correct in spirit, but materially flat: it had no
 material story.
 
-**Lume is the proposed Omadia material:** UI is not drawn, it is condensed
+**Lume is the proposed idaria material:** UI is not drawn, it is condensed
 out of light. The agent's attention is visible as accent-tinted illumination
 on the surface it touches. Backgrounds carry a subtle directional luminosity
 that suggests they are generated, not printed. The single accent slot has
 two visual forms — fill (the hard form, on buttons and indicators) and glow
 (the soft form, as halos at selection and focus).
 
-This expresses the Omadia thesis directly. CONCEPT.md says the agent
+This expresses the idaria thesis directly. CONCEPT.md says the agent
 *materialises* UI per turn; the material identity must say so too.
 
 ### 1.2 The four forces
@@ -435,7 +435,7 @@ not equal in brand presence.
 questions just on that decision. The 2026 industry trend (per Pantone
 Cloud Dancer + multiple SaaS-design surveys) is away from a single "Startup
 Blue" toward palettes that fit context. Apple lets users pick the system
-accent on macOS and iOS; OS-like surfaces (which Omadia is) follow that
+accent on macOS and iOS; OS-like surfaces (which idaria is) follow that
 convention. The user gets agency without the agent gaining a skinning
 capability. The single-material constraint is preserved.
 
@@ -1312,7 +1312,7 @@ existing Lume UI — so a game board, defrag grid or map-marker layer sits in
 on-theme. That assumption is **not universal**: where a user's kiosk,
 branded-ordering or product surface needs *their* brand, the agent picks
 `colorMode: 'brand'|'free'` + a `palette` (`../docs/lumens-spec.md` §3.1)
-**directly** to use **any** colour — `theme` is the fallback, not a preference. This scopes to the **Lumen's own subtree only**: **Omadia chrome (header,
+**directly** to use **any** colour — `theme` is the fallback, not a preference. This scopes to the **Lumen's own subtree only**: **idaria chrome (header,
 action panel, Beam, canvas frame) always stays Lume** — no host white-label in
 v1. Brand colour may still ride the Lume material (glow/luminosity) or render
 flat; in `brand`/`free` the normaliser does not clip and enforces no contrast

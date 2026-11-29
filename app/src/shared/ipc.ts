@@ -7,7 +7,7 @@ import type {
 } from './protocol.js';
 
 export interface ConnectOptions {
-  /** ws(s)://host/omadia-ui/canvas */
+  /** ws(s)://host/idaria-ui/canvas */
   url: string;
   /** true → run the login-window cookie flow before connecting */
   useAuth: boolean;
@@ -59,7 +59,7 @@ export interface AuthSessionInfo {
  *  path (HTTP discovery, manual paste, future LAN mDNS) resolves to, so the
  *  connect code stays source-agnostic. */
 export interface PairingAuth {
-  /** `unknown` → discovery gave no auth hint (legacy `/omadia-ui/info`); the
+  /** `unknown` → discovery gave no auth hint (legacy `/idaria-ui/info`); the
    *  caller probes `/api/v1/auth/providers` the usual way. */
   mode: 'none' | 'password' | 'oidc' | 'unknown';
   providers?: AuthProvider[];
@@ -71,13 +71,13 @@ export interface PairingAuth {
 export interface PairingDescriptor {
   /** human label for the host, when the server supplied one */
   name?: string;
-  /** absolute `ws(s)://host/omadia-ui/canvas` */
+  /** absolute `ws(s)://host/idaria-ui/canvas` */
   wsUrl: string;
   protocolVersion: string;
   auth: PairingAuth;
 }
 
-/** a host found on the LAN via mDNS (`_omadia._tcp`, #293) — feeds the
+/** a host found on the LAN via mDNS (`_idaria._tcp`, #293) — feeds the
  *  "Discovered hosts" picker. The user clicks one and the normal HTTP
  *  discovery resolves it into a PairingDescriptor. */
 export interface DiscoveredHost {
@@ -92,11 +92,11 @@ export interface DiscoveredHost {
   authMode?: 'none' | 'password' | 'oidc';
 }
 
-/** one configured omadia server — the bottom-left instance switcher */
-export interface OmadiaInstance {
+/** one configured idaria server — the bottom-left instance switcher */
+export interface IdariaInstance {
   id: string;
   name: string;
-  /** ws(s)://host/omadia-ui/canvas */
+  /** ws(s)://host/idaria-ui/canvas */
   serverUrl: string;
   useAuth: boolean;
   /** optional login page override for the auth cookie flow */
@@ -106,13 +106,13 @@ export interface OmadiaInstance {
 /** user-entered server config, persisted in userData (onboarding).
  *  Persisted only after the first successful connect. */
 export interface AppSettings {
-  /** ws(s)://host/omadia-ui/canvas */
+  /** ws(s)://host/idaria-ui/canvas */
   serverUrl: string;
   useAuth: boolean;
   /** optional login page override for the auth cookie flow */
   loginUrl?: string;
   /** all configured instances — ≥1 after migration */
-  instances?: OmadiaInstance[];
+  instances?: IdariaInstance[];
   /** must reference an instances[i].id */
   activeInstanceId?: string;
 }
@@ -120,7 +120,7 @@ export interface AppSettings {
 /** One socket per canvas slot — streams keep flowing for BACKGROUND
  *  canvases, so switching mid-turn never loses a response. Every call and
  *  every event is keyed by the renderer's slot id. */
-export interface OmadiaCanvasApi {
+export interface IdariaCanvasApi {
   connect(slotKey: string, opts: ConnectOptions): Promise<void>;
   /** tear down ONE slot's socket — canvas delete (issue #8); also aborts
    *  that slot's in-flight turn stream */
@@ -153,7 +153,7 @@ export interface OmadiaCanvasApi {
    *  connect-ready descriptor (absolute wsUrl + auth). null → nothing on any
    *  candidate origin answered the discovery probe. */
   pairingDiscover(input: string): Promise<PairingDescriptor | null>;
-  /** LAN discovery (#293, Scenario A): browse `_omadia._tcp` and stream the
+  /** LAN discovery (#293, Scenario A): browse `_idaria._tcp` and stream the
    *  growing host list to `onHosts`. Returns a stop fn that ends the scan and
    *  unsubscribes — call it on connect / unmount. */
   pairingScan(onHosts: (hosts: DiscoveredHost[]) => void): () => void;

@@ -1,11 +1,11 @@
-# Omadia UI — Live Interactivity Concept (Lumens)
+# idaria UI — Live Interactivity Concept (Lumens)
 
-> How Omadia UI gains rich, agent-generated, **Tier-1-fast** interactivity —
+> How idaria UI gains rich, agent-generated, **Tier-1-fast** interactivity —
 > small games, interactive data workflows, unusual visualisations (think the old
 > HDD-defragmenter view), live maps — **without** giving up the whitelist /
 > no-arbitrary-code security model that makes the canvas safe.
 >
-> This is the Omadia answer to Claude's Live Artifacts, deliberately
+> This is the idaria answer to Claude's Live Artifacts, deliberately
 > re-aimed: more capable where Live Artifacts is uselessly limited, and
 > *structurally* safer than "arbitrary code in a sandbox".
 >
@@ -51,7 +51,7 @@ palette-locked: the agent picks `colorMode: 'theme'|'brand'|'free'` (+ a declare
 `theme` is only the *no-direction default* — justified by assuming the Lumen
 embeds in an existing Lume UI, which is **not universal**; a user-built kiosk /
 branded-ordering / product surface gets `brand`/`free` directly, using **any**
-colour. Scoped to the Lumen's subtree: **Omadia chrome always stays Lume** (v1
+colour. Scoped to the Lumen's subtree: **idaria chrome always stays Lume** (v1
 identity boundary, no host white-label). In brand/free the normaliser stops clipping and enforces no
 contrast floor — accessibility of free-colour content is the author's
 responsibility (44 pt hit-targets + reduced-motion still apply; interaction-
@@ -97,7 +97,7 @@ via shared `viewState.selection` by stable id and declarative **ports & wires**
 (typed inputs/outputs, `from`→`to` bindings), with a least-privilege boundary
 (a node reads only what is wired to it). Authority split unchanged.
 Version 0.4 — adds §8 "Lumen lifecycle & reuse — author once, then instantiate
-& patch (never rebuild)": the Omadia counterpart to Claude's artifact logic.
+& patch (never rebuild)": the idaria counterpart to Claude's artifact logic.
 Author once (`surface_snapshot`), persist in canvas-state, edit by **targeted
 `surface_patch`** (not regeneration, not string-replace); a **preset library**
 (first-party / tenant / user / canvas scopes, content-addressed, versioned,
@@ -115,7 +115,7 @@ hit-targets, host gesture arbitration, no hover dependency, input-modality
 handshake) for kiosk/iPad. **Assets** §6.1 — transport + **content-addressed,
 never-stale caching** (`id = kind-sha256(content)`, cache-busting by
 construction, HMAC-signed fetch, explicit invalidation). **Generated material**
-§6.2 — images/sounds/voice come from **omadia-core LLM connectors** (Tier 3),
+§6.2 — images/sounds/voice come from **idaria-core LLM connectors** (Tier 3),
 the Lumen only requests (`generateAsset`) and renders; nothing generated on the
 client.
 Version 0.2 — adds §5 "Render cadence, motion & the thin-client / kiosk
@@ -136,11 +136,11 @@ to save as a preset *because* it is data, not code.
 ## 0. The problem with the two existing answers
 
 There are two ways the industry currently lets an LLM produce "an
-interactive thing", and both are wrong for Omadia:
+interactive thing", and both are wrong for idaria:
 
 | Approach | What it does | Why it fails for us |
 |---|---|---|
-| **Omadia today** (24 declarative primitives + whitelist parser) | Agent emits a JSON tree of fixed primitives; Tier 1 renders it. Safe, beautiful, instant. | Cannot express a *game loop*, *custom per-frame rendering*, *local rules/physics*, or *novel visualisations*. There is no primitive for "a falling tetromino", and there never should be — you cannot enumerate every interactive idea as a primitive. |
+| **idaria today** (24 declarative primitives + whitelist parser) | Agent emits a JSON tree of fixed primitives; Tier 1 renders it. Safe, beautiful, instant. | Cannot express a *game loop*, *custom per-frame rendering*, *local rules/physics*, or *novel visualisations*. There is no primitive for "a falling tetromino", and there never should be — you cannot enumerate every interactive idea as a primitive. |
 | **Claude Live Artifacts** (arbitrary React/JS in a sandboxed iframe) | Agent writes real code; a sandbox runs it. Maximally expressive *in compute*. | The sandbox is **all-or-nothing and near-empty**: no real data, no network, no persistence, no host integration. The simplest real use cases ("load map tiles", "save my high score", "act on my Jira data") are blocked — not by missing compute, but by missing **capabilities**. And the only thing standing between the code and the user's machine is that the sandbox boundary holds. |
 
 The key diagnosis — and the thesis of this document:
@@ -154,7 +154,7 @@ The key diagnosis — and the thesis of this document:
 > computation** (make it declarative, bounded, deterministic, interpreted —
 > not arbitrary code) and **open the capabilities** (real data, tools, even
 > network) — but **mediated, declared, and gated** through the Tier-2/3
-> orchestration Omadia already has.
+> orchestration idaria already has.
 
 That is the whole concept in one paragraph. Everything below is the
 mechanics.
@@ -164,7 +164,7 @@ mechanics.
 ## 1. The Lumen — definition
 
 A **Lumen** is a self-contained interactive unit on the canvas. It is the
-omadia-native equivalent of a Live Artifact, but it is **declarative data**,
+idaria-native equivalent of a Live Artifact, but it is **declarative data**,
 not code. A Lumen has exactly four declared parts, plus an optional fifth:
 
 ```ts
@@ -186,7 +186,7 @@ Plain-English mapping:
   language — §3). For a game: `tick` advances the board, `moveLeft`, `rotate`,
   `lockPiece`, `clearLines`. No I/O, no host access, deterministic.
 - **`view`** — the look. A pure function `state → tree`, producing either
-  ordinary Omadia primitives (so a Lumen can be a live form/table/dashboard)
+  ordinary idaria primitives (so a Lumen can be a live form/table/dashboard)
   **or** a `scene` (the new immediate-mode draw surface, §4) for custom
   visuals like a game board or a defrag grid.
 - **`events`** — what wakes the Lumen: declared keys (`ArrowLeft`, `Space`),
@@ -198,7 +198,7 @@ Plain-English mapping:
   deny. Each is effect-classified and brokered by Tier 2 (§6).
 
 Because all five parts are declarative data validated by the same kind of
-whitelist parser Omadia already ships, a Lumen flows through the **existing**
+whitelist parser idaria already ships, a Lumen flows through the **existing**
 `surface_snapshot` / `surface_patch` grammar as ordinary tree content. **No
 new transport is required for the Lumen itself** — only the validator and the
 Tier-1 runtime are new.
@@ -217,7 +217,7 @@ Tier-1 runtime are new.
 
 ## 2. Why this is structurally safer than a sandbox (the security thesis)
 
-The Omadia security moat today is the **whitelist parser**: the renderer
+The idaria security moat today is the **whitelist parser**: the renderer
 never executes agent input, it validates it against a closed schema and
 renders only known primitives (CSP is `default-src 'self'`, no `unsafe-eval`;
 the Ajv validators are pre-compiled at build time exactly so raw `Function()`
@@ -272,7 +272,7 @@ data, tools, and — when declared and granted — the network) while being
 removed entirely and the powerful axis (capabilities) is mediated by the
 agent and the user instead of by a sandbox boundary alone.
 
-| | Claude Live Artifacts | Omadia Lumens |
+| | Claude Live Artifacts | idaria Lumens |
 |---|---|---|
 | Compute model | arbitrary JS/React | declarative + bounded interpreter (no `eval`) |
 | Security boundary | iframe sandbox must hold | nothing to escape — no code runs; capabilities gated |
@@ -313,7 +313,7 @@ Turing-complete in the dangerous direction.
   is no parser-injection surface and the validator is the same shape as the
   primitive whitelist: walk the tree, reject any unknown node type.
 
-LX is **versioned** alongside `omadia-canvas-protocol` and negotiated at the
+LX is **versioned** alongside `idaria-canvas-protocol` and negotiated at the
 boot handshake (the client declares the LX version and gas limits it
 supports, exactly as it already declares `localOperations`).
 
@@ -348,10 +348,10 @@ vocabulary:
 
 Properties carry geometry plus a colour the agent chooses from intent. The
 **no-direction default** is theme tokens + Lume palette — justified by the
-assumption the Lumen embeds in an existing Lume UI (so a game looks like Omadia,
+assumption the Lumen embeds in an existing Lume UI (so a game looks like idaria,
 not a foreign website). That assumption is **not universal**: a user's kiosk or
 product surface needs *their* colours, and the agent then picks a brand/free
-palette for the Lumen's **own content** directly (`lumens-spec.md` §3.1) — Omadia
+palette for the Lumen's **own content** directly (`lumens-spec.md` §3.1) — idaria
 chrome always stays Lume (the host stays recognisable). The draw-list is
 **data**, validated by the whitelist parser — there is no canvas `2d`/`webgl`
 script handed to the agent. Tier 1
@@ -376,7 +376,7 @@ the rendering model and the realistic capability envelope on weak hardware.
 
 The lobby kiosk Space of the agentic desktop mockup
 ([`mockups/agentic-desktop.html#kiosk`](mockups/agentic-desktop.html#kiosk),
-[live](https://byte5ai.github.io/omadia-ui/mockups/agentic-desktop.html#kiosk))
+[live](https://byte5ai.github.io/idaria-ui/mockups/agentic-desktop.html#kiosk))
 shows a kiosk Lumen built this way; its X-ray view tags each region as static,
 reactive or tick.
 
@@ -539,7 +539,7 @@ in the Lumen, effect-classified, and brokered by Tier 2. Default deny.
 | `tiles(provider, z/x/y)` | `internal` | Tier 2/3 fetches from a **provider-allowlisted** endpoint, returns sprite `DataRef`s | OpenStreetMap / Mapbox map tiles |
 | `fetch(declaredEndpoint)` | `internal` / `external-effect` | Tier 3 tool call against an **allowlisted, agent-approved** endpoint only | a live feed into a visualisation |
 | `clipboard(text)` | `external-effect` | confirmation-modal gate | "copy result" |
-| `generateAsset(spec)` | `internal` / `external-effect` | Tier 2 → **omadia-core LLM connectors** (Tier 3); returns a `DataRef` | generate an image / sound / TTS voice line for the scene |
+| `generateAsset(spec)` | `internal` / `external-effect` | Tier 2 → **idaria-core LLM connectors** (Tier 3); returns a `DataRef` | generate an image / sound / TTS voice line for the scene |
 | `share(lumen)` / `savePreset(lumen)` | `external-effect` | §7 | share a game with a colleague; save as a gallery preset |
 
 Mechanics: a capability call from the running Lumen is *not* a direct call. It
@@ -575,7 +575,7 @@ reference. The client cache is keyed by that hash, so a cache hit is a
 
 **Transport path (host → UI client):**
 
-1. **Origin.** A Tier-3 tool or an omadia-core LLM connector (see §6.2)
+1. **Origin.** A Tier-3 tool or an idaria-core LLM connector (see §6.2)
    produces the binary and returns a `DataRef {id, signedToken, expiresAt}` —
    the binary itself stays server-side until fetched.
 2. **Announce.** Tier 2 emits `surface_data_ref_created {DataRef, schema,
@@ -598,10 +598,10 @@ Large client-authored buffers (a `canvas-region` the user painted) are
 content-hashed **locally** and only uploaded if a Tier-3 op needs them — the
 same content-addressing in the other direction.
 
-### 6.2 Generated material comes from omadia-core, not from the Lumen
+### 6.2 Generated material comes from idaria-core, not from the Lumen
 
 Generative assets — images, sounds, music, **synthesised voice** — are
-produced by the **LLM connectors wired into the omadia host (omadia-core)**,
+produced by the **LLM connectors wired into the idaria host (idaria-core)**,
 **never** by the Lumen or the Tier-1 client. The UI side only *supports* them:
 it **requests** via the `generateAsset` capability and **renders** the
 returned `DataRef`. The division of labour:
@@ -610,7 +610,7 @@ returned `DataRef`. The division of labour:
 |---|---|
 | **Lumen / Tier 1** | declares the need (`generateAsset(spec)`), renders the resulting `sprite`/`media`, runs declarative motion (Ken-Burns, etc.) on it. Generates **nothing**. |
 | **Tier 2** | validates the capability grant, shapes the request, brokers it to the right connector, caches the returned `DataRef`, patches it into the scene. |
-| **Tier 3 / omadia-core connectors** | the actual image/audio/voice model. Owns the generation, the model choice, the cost, the rate limits. Returns a content-addressed `DataRef`. |
+| **Tier 3 / idaria-core connectors** | the actual image/audio/voice model. Owns the generation, the model choice, the cost, the rate limits. Returns a content-addressed `DataRef`. |
 
 This keeps the security model intact (no model keys or generation logic on the
 client), keeps the protocol model-agnostic (swap connectors without touching
@@ -651,7 +651,7 @@ store (`memoryStore@1` namespace, e.g. `lumen-presets/<tenant>/<scope>`). A
 **Lumen gallery** lets the user re-instantiate "my defrag-style project
 viewer" or "the team standup board" on any canvas, with fresh data bound via
 `loadData`. Presets are the natural unit for an eventual community/library of
-Omadia interactive templates — and they are safe to distribute precisely
+idaria interactive templates — and they are safe to distribute precisely
 because they are validated, deterministic, capability-declared data, not code.
 
 ---
@@ -661,7 +661,7 @@ because they are validated, deterministic, capability-declared data, not code.
 Regenerating a kiosk surface or a game from scratch on every turn would be
 expensive (tokens), slow (a full generation), and inconsistent (two "builds"
 drift). It must not happen, and the architecture already has the pieces to
-stop it. This is the Omadia counterpart to Claude's artifact logic
+stop it. This is the idaria counterpart to Claude's artifact logic
 (create-once, then `update`) — extended from "one artifact per conversation"
 to a **persistent, versioned, shareable component library**.
 
@@ -766,7 +766,7 @@ authoring.
 
 ### 8.7 vs. Claude artifact logic
 
-| | Claude artifacts | Omadia Lumens |
+| | Claude artifacts | idaria Lumens |
 |---|---|---|
 | Persistence | per-conversation | cross-session canvas-state + **cross-user preset library** |
 | Edit mechanism | string `update` / `rewrite` on source | **structural patch on a validated tree by stable id** (no drift) |
@@ -874,7 +874,7 @@ elements, wires and published interfaces exist* (structure); the client owns
 | **Defrag-style / unusual viz** | dataset projection, animation cursor | `scene` coloured-cell grid | host `tick` for animation | `loadData` | data fetch via Tier 2/3; animation pure Tier 1 |
 | **Interactive map** | viewport, markers, selection | `scene` (sprites = tiles, markers) + pan/zoom | pointer (pan/zoom/click) | `tiles` (provider-allowlisted), `loadData` (places), `persist` (last viewport) | pan/zoom/render pure Tier 1; tiles brokered Tier 2/3 |
 
-Every one of these is impossible-or-crippled in both Omadia-today (no
+Every one of these is impossible-or-crippled in both idaria-today (no
 behaviour model) and Live-Artifacts (no real capabilities). Each is natural
 in the Lumen model.
 
@@ -898,7 +898,7 @@ authority split, and security surface. No wire-grammar rewrite.
 | **Security** | extend whitelist parser to LX-AST + scene + capability manifest; reuse HMAC scoping for capability tokens; reuse `local`/`internal`/`external-effect` + confirmation modal |
 | **Handshake** | client declares supported **LX version**, **gas limits**, **scene support**, and **granted capability classes** alongside `localOperations` |
 | **Identity / sharing** | reuse `canvasOwnership` group extension + channel fan-out; new `lumen-presets/**` and `lumen-state/**` memory namespaces |
-| **Versioning** | LX, scene vocabulary, and capability catalog versioned with `omadia-canvas-protocol`; capability catalog negotiated like the ops catalog |
+| **Versioning** | LX, scene vocabulary, and capability catalog versioned with `idaria-canvas-protocol`; capability catalog negotiated like the ops catalog |
 
 What classic channels see: **nothing** — same as `CONCEPT.md`. All additive,
 engaged only behind the `canvas` capability.
@@ -983,7 +983,7 @@ dangerous one, open the useful one.**
   in v1. If a use case truly needs Turing-complete compute, it is a flagged
   v2+ escape hatch, gated hard — not the default.
 - **Not a new design language.** Lumens render in Lume, in the active palette,
-  in the type registers. A game looks like Omadia.
+  in the type registers. A game looks like idaria.
 - **Not a bypass of the authority/security model.** Lumens obey the same
   authority split (agent owns structure, client owns view-state), the same
   stable-ID discipline, the same effect classification and confirmation

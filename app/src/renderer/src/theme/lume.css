@@ -1270,7 +1270,7 @@ textarea.lume-input:disabled {
   color: var(--lume-text-tertiary);
   font-size: 12px;
 }
-/* pane chooser (issue #14): fresh split pane — ask Omadia or adopt an
+/* pane chooser (issue #14): fresh split pane — ask idaria or adopt an
    existing canvas, library card look */
 .lume-pane-chooser {
   display: flex;
@@ -2012,7 +2012,7 @@ textarea.lume-input:disabled {
   background: var(--lume-accent-subtle);
   color: var(--lume-accent);
 }
-/* Beam field — "Beam omadia about this…": free intent, deterministically
+/* Beam field — "Beam idaria about this…": free intent, deterministically
    bound to the row's TargetRef (concept §Beam-as-prompt). */
 .lume-beam-field {
   display: block;
@@ -2367,7 +2367,7 @@ textarea.lume-input:disabled {
   }
 }
 
-/* ── instance switcher (bottom-left): which omadia this surface talks to.
+/* ── instance switcher (bottom-left): which idaria this surface talks to.
    Quiet chrome — ghost chip, raised popover list above it (§2.10 popover). ── */
 .lume-instance-switcher {
   margin-top: auto;

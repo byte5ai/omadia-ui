@@ -8,6 +8,6 @@ build/
 .env
 .env.local
 
-# synced from canonical @omadia/canvas-core — see scripts/sync-canvas-schema.mjs
+# synced from canonical @idaria/canvas-core — see scripts/sync-canvas-schema.mjs
 docs/protocol/schema/*.schema.json
 docs/protocol/fixtures/*.json

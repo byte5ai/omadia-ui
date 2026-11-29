@@ -1,11 +1,11 @@
 # Mockups
 
-Clickable mockups for design discussions. They show how omadia UI will look
+Clickable mockups for design discussions. They show how idaria UI will look
 and feel from the user's side. They are mockups, not implementations: all data
 is fictional and all logic runs inside the page.
 
 Every `docs/mockups/*.html` file is published on the docs site at
-`https://byte5ai.github.io/omadia-ui/mockups/<file>.html`.
+`https://byte5ai.github.io/idaria-ui/mockups/<file>.html`.
 `docs-site/scripts/generate.mjs` copies the files, and
 `.github/workflows/docs.yml` deploys them on every push to `main` that touches
 `docs/mockups/`.
@@ -13,7 +13,7 @@ Every `docs/mockups/*.html` file is published on the docs site at
 ## Agentic desktop
 
 [`agentic-desktop.html`](agentic-desktop.html), live at
-<https://byte5ai.github.io/omadia-ui/mockups/agentic-desktop.html>
+<https://byte5ai.github.io/idaria-ui/mockups/agentic-desktop.html>
 
 The UI as the whole desktop of a thin client, shown in the idaria design and
 with the product name idaria. The host OS only boots it. Every application on
@@ -83,7 +83,7 @@ mockup bar clears it.
 ## Kiosk Lumen, AURA
 
 [`kiosk-lumen-aura.html`](kiosk-lumen-aura.html), live at
-<https://byte5ai.github.io/omadia-ui/mockups/kiosk-lumen-aura.html>
+<https://byte5ai.github.io/idaria-ui/mockups/kiosk-lumen-aura.html>
 
 A single kiosk Lumen on its own, full screen, as the reference for
 [`visual-spec.md`](../visual-spec.md) §4.13. Tap the feature chips; the

@@ -1,20 +1,20 @@
-# Omadia UI — Concept
+# idaria UI — Concept
 
-> A persistent canvas surface for the Omadia Agentic OS. The agent synthesises UI live the way it synthesises prose today — on a blank canvas, in the layout and composition that fit the user's task and preferences in the moment.
+> A persistent canvas surface for the idaria Agentic OS. The agent synthesises UI live the way it synthesises prose today — on a blank canvas, in the layout and composition that fit the user's task and preferences in the moment.
 
 Version 0.15 — closes the two residual blockers Codex flagged on v0.14: revision notation in the Security Surface confirmation-pattern example moved to opaque `Rn` / `Rm`; `suggestedActions.validUntilRevision` retyped from `number` to `RevisionId` (opaque). `TargetRef.timeRange` extended with optional `trackId` and `clipId` so timeline-scrub on `timeline` primitives is fully addressable. v0.14 — closes Codex v0.13 blockers (three remaining): Beam target fields collapsed into the unified `TargetRef` (the v0.13 unification only reached three of four call sites — Beam was missed). `selection` cross-cutting trait removed (fourth selection-ownership collision site that escaped the v0.13 pass). Revision notation in the event grammar table moved from `N` / `N+1` integer-arithmetic style to `R0` / `R1` opaque-identifier style, restoring the equality-only contract. Plus optional fixes: `TargetRef` now ten variants (added `timeRange` for media/timeline operations; corrected count); mixed-`dataClass` container guidance; `viewState`-budget heuristic changed from "drop smallest first" to "drop non-referenced + non-selection-bearing first" with budget numbers explicitly marked as spike-tunable initial defaults. v0.13 — closes the remaining Codex blockers and cheap-wins on v0.12. **`TargetRef` as concrete discriminated union**, used everywhere the older "TargetRef" stub appeared. **Write-tool capability contract** — concrete schema convention for how a Tier-3 sub-agent tool declares its write capabilities so Tier 2 can derive `editable` / `canAddItems` / `canRemoveItems` / `canReorder` deterministically. **Selection ownership reconciled** as client view-state across all sections (State Model + Authority Split + Local Operations Catalog now agree). Region addressing pinned to `bufferContentHash` + coordinate space; textrange anchoring escaped from fragile numeric offsets via content-hash + segment anchors. Class-D / Beam **same-target arbitration** rule. `viewState` token budget with changed-containers-only and truncation fallback. `surface_mutation_resolved` lifted into the canonical Event Grammar table. `basedOnRevision` typed as opaque `RevisionId` consistent with v0.5. `surface_mutation_resolved` reserves `originAuthor` / `originSession` for v2 multi-user conflict provenance. v0.12 — closes Codex review on v0.10+v0.11 (authority/state-boundary blocker, stable-reference blocker) and adds the fourth interaction class. Major additions: **Authority Model & Stable References** (LLM owns UI structure + which data was delivered; client owns view-state; stable IDs are the lingua franca for every datapoint). **Direct Data Mutation (Class D)** — inline edit/delete/draw with optimistic UI, mutability-capabilities declared per field by the agent, async resolve via new `_pendingMutation` sentinel and `surface_mutation_resolved` event. **Async Architecture & Element-Locking** — UI never freezes during LLM work; locks scope to the smallest element that could be inconsistent, not the whole canvas. Naming: **Beam** replaces "annotation-as-prompt" (active, gestural, fits Lume's light vocabulary), **Trace** replaces session-history / audit log. Reserves Flare and Spark in a documented light-vocabulary discipline so future concepts don't trigger naming round-trips. Plus six Codex quick-wins: state-boundary table per affordance, `suggestedActions` schema with revision-basis validity, long-press arbitration rules. v0.11 — interaction model defined: intent is spatial, not locked in a text box. Inherent affordances live client-side (hard rule, extends local-ops catalog to data-structure standard ops). Context-invoke gesture (long-press primary, right-click desktop shortcut, hover dropped, double-click stays edit). First-class action panel (deterministic affordances + agent-pre-supplied `suggestedActions` + beam field, no turn on open). Beam-as-prompt with target granularity; trace as a standard element, screen otherwise noise-free. No persistent bottom prompt bar in v1 (⌘K command layer + cold-start field instead); persistent bar documented as fallback. v0.10 — input model made explicit: three prompt-input classes (canvas-level prompt · container-internal inputs · container-scoped prompt), `targetContainerId` added to `IncomingTurn`, routing rules in Tier 2. v0.9 — typography architecture locked at the concept level: three registers (structural / prose / mono), bound to three families in `docs/visual-spec.md` v0.3 (Geist · Source Serif 4 · Geist Mono). UI Skill gains a `prose-vs-structure protocol` alongside the palette-binding protocol; `style` trait extends to carry `"prose"` and `"mono"` register markers. v0.8: material identity (Lume) named and locked; accent slot becomes user-bindable across three curated palettes (Petrol / Atelier / Lagoon, Lagoon default), bound via the existing context-aware prefs model. UI Skill gained a `palette-binding protocol`. Visual specification carved out to [`docs/visual-spec.md`](docs/visual-spec.md) v0.2. v0.7 baseline: DataRef lifecycle (content-addressed, buffer ownership, GC), per-mutation mutex semantics, sub-agent cancellation, Tier-2 data cache between turns, external-effect action classification with confirmation pattern, `canvas-activate` action type, Tier-2 statelessness wrt active canvas, referential-continuity contract. v0.6: direct-gesture vs. routed-local-op split, canonical `DataRef` shape, concrete boot handshake, editor-primitive required fields, preview-vs-durable ops, contextKey per canvas, sentinel mechanism, server-assigned `surfaceSeq`. v0.5: forward-compat hooks for shared canvases. v0.4: 2D architecture, editor primitives, local ops catalog, multiple canvases, context-aware prefs, protocol versioning.
 
-> **Update 2026-11 (omadia#2042, omadia-ui#52) — agents on the canvas.** A canvas belongs to **exactly one agent**, chosen by the user and fixed once its first turn is sent. Tier 2 is no longer a UI orchestrator that decides in front of the agents: it is the **presentation helper of that agent** (an internal helper in the agent's envelope, in the sense of `docs/terminology.md`). See [Agents on the canvas](#agents-on-the-canvas). Package and plugin ids (`omadia-ui-orchestrator`, `canvasChatAgent@1`) keep their historical names.
+> **Update 2026-11 (idaria#2042, idaria-ui#52) — agents on the canvas.** A canvas belongs to **exactly one agent**, chosen by the user and fixed once its first turn is sent. Tier 2 is no longer a UI orchestrator that decides in front of the agents: it is the **presentation helper of that agent** (an internal helper in the agent's envelope, in the sense of `docs/terminology.md`). See [Agents on the canvas](#agents-on-the-canvas). Package and plugin ids (`idaria-ui-orchestrator`, `canvasChatAgent@1`) keep their historical names.
 
 ---
 
 ## Vision
 
-Chat is the "DOS era" of LLM interaction: powerful, but linear, text-only, single-stream. Omadia UI is the next layer: a desktop surface where the agent **materialises live UI** (text, lists, tables, panes, media, editor regions — composed from a fixed vocabulary of primitives) as it orchestrates a request across source systems.
+Chat is the "DOS era" of LLM interaction: powerful, but linear, text-only, single-stream. idaria UI is the next layer: a desktop surface where the agent **materialises live UI** (text, lists, tables, panes, media, editor regions — composed from a fixed vocabulary of primitives) as it orchestrates a request across source systems.
 
-The canvas is **persistent, multi-turn, stateful**, its own surface with a clean mode-switch next to the chat channels. The user's tools (Jira, ERP, HR, …) stay where they are — Omadia UI replaces only the manual aggregation, comparison, triage and editing work on top of them.
+The canvas is **persistent, multi-turn, stateful**, its own surface with a clean mode-switch next to the chat channels. The user's tools (Jira, ERP, HR, …) stay where they are — idaria UI replaces only the manual aggregation, comparison, triage and editing work on top of them.
 
-The UI is **not authored by a designer and not picked from a theme menu**. It is generated per turn from a fixed vocabulary of primitives, in a layout the agent infers from the user's preferences, the use case and conversational requests. Top-tier LLMs already know what a Norton Commander layout, a Photoshop workspace or a Dashboard look like — they can express any of these (and mix them) by composing the same primitive vocabulary, rendered in the single shipped Omadia theme.
+The UI is **not authored by a designer and not picked from a theme menu**. It is generated per turn from a fixed vocabulary of primitives, in a layout the agent infers from the user's preferences, the use case and conversational requests. Top-tier LLMs already know what a Norton Commander layout, a Photoshop workspace or a Dashboard look like — they can express any of these (and mix them) by composing the same primitive vocabulary, rendered in the single shipped idaria theme.
 
 The bottleneck for what the canvas can show should be the model, not the architecture. The concept must be ready for the next 1–2 LLM generations (Claude Mythos, GPT-6, real-time models) without architectural rework.
 
@@ -25,29 +25,29 @@ The bottleneck for what the canvas can show should be the model, not the archite
 UI work is split across two orthogonal dimensions:
 
 - **Tier** = latency/LLM-load class (1 = none/instant, 2 = small/fast, 3 = full/long-running).
-- **Side** = where it runs (Client = user's machine; Server = omadia core deployment).
+- **Side** = where it runs (Client = user's machine; Server = idaria core deployment).
 
-| | **Client** (user's machine) | **Server** (omadia core) |
+| | **Client** (user's machine) | **Server** (idaria core) |
 |---|---|---|
-| **Tier 1 — Surface** *(deterministic, no LLM, instant)* | **Canvas Host App** (Omadia UI)<br>• renders primitive tree<br>• holds local state (selections, scroll, drag, brush buffer, …)<br>• **local operations catalog** (brush, blur, curves, audio-trim, video-cut, …)<br>• schema-validate + style-normalise | **`omadia-ui-channel`** *(kind: channel)*<br>• WebSocket endpoint + auth<br>• `IncomingTurn` forming<br>• stream forwarding<br>• no LLM logic |
-| **Tier 2 — Presentation helper of the agent** *(small/fast LLM, sub-second)* | — | **`omadia-ui-orchestrator`** *(kind: system-module)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class LLM (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
+| **Tier 1 — Surface** *(deterministic, no LLM, instant)* | **Canvas Host App** (idaria UI)<br>• renders primitive tree<br>• holds local state (selections, scroll, drag, brush buffer, …)<br>• **local operations catalog** (brush, blur, curves, audio-trim, video-cut, …)<br>• schema-validate + style-normalise | **`idaria-ui-channel`** *(kind: channel)*<br>• WebSocket endpoint + auth<br>• `IncomingTurn` forming<br>• stream forwarding<br>• no LLM logic |
+| **Tier 2 — Presentation helper of the agent** *(small/fast LLM, sub-second)* | — | **`idaria-ui-orchestrator`** *(kind: system-module)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class LLM (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
 | **Tier 3 — Content / Tools** *(heavy LLM + slow tools OK)* | — | **The selected agent** and the capabilities it is given *(plugins of kind: agent / tool / integration)*<br>• Sonnet, Opus, GPT, Gemini, …<br>• Jira, ERP, HR, AI-background-removal, …<br>• long-running operations |
 
 ```mermaid
 flowchart TB
   subgraph T1["Tier 1 — Surface · deterministic · no LLM · instant"]
     direction LR
-    HOST["<b>Client</b><br/>Canvas Host App (Omadia UI)<br/><i>renders primitive tree</i><br/><i>local state · local ops catalog</i><br/><i>schema-validate · style-normalize</i>"]
-    CHAN["<b>Server</b><br/>omadia-ui-channel<br/><i>kind: channel</i><br/>WebSocket · auth<br/>IncomingTurn forming<br/>stream forwarding"]
+    HOST["<b>Client</b><br/>Canvas Host App (idaria UI)<br/><i>renders primitive tree</i><br/><i>local state · local ops catalog</i><br/><i>schema-validate · style-normalize</i>"]
+    CHAN["<b>Server</b><br/>idaria-ui-channel<br/><i>kind: channel</i><br/>WebSocket · auth<br/>IncomingTurn forming<br/>stream forwarding"]
     HOST <-->|"WebSocket<br/>turns + surface_* events"| CHAN
   end
 
   subgraph T2["Tier 2 — Presentation helper of the agent · fast LLM · sub-second"]
-    ORCH["<b>Server only</b><br/>omadia-ui-orchestrator<br/><i>kind: system-module</i><br/>runs in the agent's envelope<br/>UI Skill · Haiku-class LLM<br/>primitive selection + composition<br/>canvas-state + user-prefs<br/>action routing"]
+    ORCH["<b>Server only</b><br/>idaria-ui-orchestrator<br/><i>kind: system-module</i><br/>runs in the agent's envelope<br/>UI Skill · Haiku-class LLM<br/>primitive selection + composition<br/>canvas-state + user-prefs<br/>action routing"]
   end
 
   subgraph T3["Tier 3 — Content / Tools · heavy LLM · slow OK"]
-    CONT["<b>Server only</b><br/>existing omadia plugins<br/><i>kind: agent · tool · integration</i><br/>Sonnet · Opus · GPT · Gemini<br/>Jira · ERP · AI-services · …"]
+    CONT["<b>Server only</b><br/>existing idaria plugins<br/><i>kind: agent · tool · integration</i><br/>Sonnet · Opus · GPT · Gemini<br/>Jira · ERP · AI-services · …"]
   end
 
   CHAN -->|"canvasChatAgent@1"| ORCH
@@ -212,13 +212,13 @@ Tier 1 resolves a `TargetRef` against its current tree + view-state by switching
 
 ## Tier 1 — Surface (Client + Server)
 
-### Client: Canvas Host App (Omadia UI)
+### Client: Canvas Host App (idaria UI)
 
 The desktop application. **Electron** for v1 — full reasoning, candidate comparison, risks, reversibility and the spike plan are in [`docs/tech-stack.md`](docs/tech-stack.md).
 
 **Responsibilities:**
 
-- Render the current primitive tree against the single Omadia theme.
+- Render the current primitive tree against the single idaria theme.
 - Apply tree mutations from Tier 2 (snapshot replace, patch, local action, action result, errors) via the streaming event grammar. Honours `surfaceSeq` and `treeRevision` — discards out-of-order or stale events.
 - Hold all local UI state: scroll, hover, focus, accordion state, unsubmitted form inputs, selections, drag positions, undo stacks.
 - **Local operations catalog**: deterministic, instant operations the host implements natively. Declared at capability handshake. Editor-class operations live here for performance — see "Local Operations Catalog" below.
@@ -229,14 +229,14 @@ The desktop application. **Electron** for v1 — full reasoning, candidate compa
 
 **Multiple canvases (Spaces-style):** Host App holds N canvases per running instance (default 1, user can add). Switching between canvases is client-local (hotkey, indicator). Each canvas has its own `canvasSessionId`. Single Host App instance per user system; runs fullscreen (Win-3-in-DOS analogy, fully overlays host OS) or windowed.
 
-### Server: `omadia-ui-channel` (kind: channel)
+### Server: `idaria-ui-channel` (kind: channel)
 
-Thin server-side counterpart to the Host App. Server-hosted plugin under `middleware/packages/omadia-ui-channel/`, manifested as `kind: channel` with `capabilities: [text, canvas]`, `dispatchService: "canvasChatAgent@1"`.
+Thin server-side counterpart to the Host App. Server-hosted plugin under `middleware/packages/idaria-ui-channel/`, manifested as `kind: channel` with `capabilities: [text, canvas]`, `dispatchService: "canvasChatAgent@1"`.
 
 **Responsibilities:**
 
 - Host the WebSocket endpoint the Host App connects to.
-- Authenticate the user (reuses omadia core auth — local + OIDC).
+- Authenticate the user (reuses idaria core auth — local + OIDC).
 - Form `IncomingTurn` from client events (`channelId`, `tenantId`, `userId`, `conversationId`, `canvasSessionId`, payload).
 - Forward the stream of surface events from Tier 2 back to the client. No transformation, no LLM, no domain logic.
 - Carry the canvas's agent: `turn.agentId` → `IncomingTurn.metadata.agentId`; stamp every outgoing message with the speaker the kernel's routing decision names; answer the agent directory (`agents`). It never chooses an agent. See [Agents on the canvas](#agents-on-the-canvas).
@@ -248,7 +248,7 @@ The channel is intentionally thin — if a second Canvas surface ever ships (web
 
 ## Agents on the canvas
 
-Spec: `specs/2042-agents-as-virtual-employees/spec.md` §5.3, §5.14 (in `byte5ai/omadia`); words as in `docs/terminology.md`.
+Spec: `specs/2042-agents-as-virtual-employees/spec.md` §5.3, §5.14 (in `byte5ai/idaria`); words as in `docs/terminology.md`.
 
 - **One agent per canvas.** The user chooses the agent when a canvas starts (picker with name and avatar; the directory's default agent, or the only agent there is, is preselected). The choice is fixed once the first turn is sent and travels with the per-user canvas registry (`CanvasListEntry.agentId`), so every install talks to the same agent. For another agent, open another canvas. There is no automatic switching and no hidden fallback agent.
 - **Every turn names its agent**: `turn.agentId` (and `canvas_refresh.agentId`); the channel carries it as `IncomingTurn.metadata.agentId`. The kernel resolves it like any routing target (enabled, not deleted, available to this user in this channel) or refuses with a typed `system` notice. It never picks another agent, and no model sits in front of it.
@@ -262,7 +262,7 @@ Protocol summary: [`docs/protocol/1.0.md`](docs/protocol/1.0.md) §13.
 
 ## Tier 2 — Presentation helper of the agent (system-module plugin)
 
-Server-side. Plugin `omadia-ui-orchestrator` (the id is historical; it ships from `byte5ai/omadia-ui-support`), kind `system-module` (before: `extension`), publishes `canvasChatAgent@1`.
+Server-side. Plugin `idaria-ui-orchestrator` (the id is historical; it ships from `byte5ai/idaria-ui-support`), kind `system-module` (before: `extension`), publishes `canvasChatAgent@1`.
 
 **It is not a decider in front of the agents.** A canvas turn names its agent (`agentId`). Tier 2 resolves that agent's envelope first, deterministically and without a model call, and only then works — inside the envelope and **in parallel** with the agent's content work (skeleton while the agent works, then the agent's data into the layout), never in series in front of it. Without an agent or for an unavailable agent the turn ends in a typed error before any model runs; no other agent answers in its place.
 
@@ -271,7 +271,7 @@ Server-side. Plugin `omadia-ui-orchestrator` (the id is historical; it ships fro
 ```yaml
 identity:
   kind: system-module
-  id: omadia-ui-orchestrator   # historical id; a presentation helper of the selected agent
+  id: idaria-ui-orchestrator   # historical id; a presentation helper of the selected agent
 provides: ["canvasChatAgent@1"]
 requires: ["chatAgent@1", "memoryStore@1", "crossChannelConversationMemory@1"]
 permissions:
@@ -307,14 +307,14 @@ Before any Tier-3 call, Tier 2 checks the cache. If the data is present and unex
 
 ### Sub-agent cancellation (best-effort)
 
-When the user changes direction mid-flight (Walkthrough 4 step 9: "actually focus on their AI strategy first"), Tier 2 marks already-dispatched Tier-3 calls as obsolete. v1 uses **soft cancellation**: the Tier-3 call runs to completion (Omadia's tool API has no hard-cancel), but its return is dropped without state mutation and without patch emission. Tier 2 logs the cancellation for observability. Hard cancellation is a v2+ topic that depends on omadia-core support.
+When the user changes direction mid-flight (Walkthrough 4 step 9: "actually focus on their AI strategy first"), Tier 2 marks already-dispatched Tier-3 calls as obsolete. v1 uses **soft cancellation**: the Tier-3 call runs to completion (idaria's tool API has no hard-cancel), but its return is dropped without state mutation and without patch emission. Tier 2 logs the cancellation for observability. Hard cancellation is a v2+ topic that depends on idaria-core support.
 
 ### The UI Skill
 
 Large system-prompt block, prompt-cached. Contains:
 
 - **Primitive catalogue with schemas, traits and examples.**
-- **Composition-idiom library**: when the user references a classic UI layout (Norton Commander, Spotlight, Wizard, Dashboard, Photoshop workspace, OS/2 Workplace Shell, …), translate it into the equivalent primitive composition in the Omadia theme. **Do not attempt visual mimicry** — the Omadia theme always renders the visuals; idioms are layout/composition hints only. Examples:
+- **Composition-idiom library**: when the user references a classic UI layout (Norton Commander, Spotlight, Wizard, Dashboard, Photoshop workspace, OS/2 Workplace Shell, …), translate it into the equivalent primitive composition in the idaria theme. **Do not attempt visual mimicry** — the idaria theme always renders the visuals; idioms are layout/composition hints only. Examples:
   - "Norton Commander" → two `pane` side-by-side, each with a `list`, shared `toolbar` below.
   - "Wizard" → `container` with step-`tabs` + `form` per step + `toolbar` (back/next).
   - "Spotlight" → centred `input` + `list` of hits beneath.
@@ -333,7 +333,7 @@ Large system-prompt block, prompt-cached. Contains:
 
 ## Tier 3 — Content Agents (with one new convention)
 
-Existing omadia agents/tools/integrations, unchanged in interface. New optional convention for canvas-aware tools/sub-agents: return result as a **pure-JSON sentinel envelope** (the orchestrator's parser is `JSON.parse`-based):
+Existing idaria agents/tools/integrations, unchanged in interface. New optional convention for canvas-aware tools/sub-agents: return result as a **pure-JSON sentinel envelope** (the orchestrator's parser is `JSON.parse`-based):
 
 ```json
 {
@@ -350,7 +350,7 @@ Mirrors the existing **JSON-parsed sentinel** pattern (`_pendingUserChoice`, `_p
 
 **Tools with editor-class operations** (e.g. `apply_ai_background_removal`, `transcribe_audio`, `extract_subjects_from_image`) live here — anything that takes time, calls an external service, or invokes an AI model. Standard editor operations (blur, brush, curves, …) live in the Tier-1 local catalog, not here.
 
-**Plugin-API change** (PR for `byte5ai/omadia` main): documented optional `structured?` output-envelope convention for tools/sub-agents.
+**Plugin-API change** (PR for `byte5ai/idaria` main): documented optional `structured?` output-envelope convention for tools/sub-agents.
 
 ---
 
@@ -402,7 +402,7 @@ A canvas has more than one place a user can type. The vision-frame shows a globa
 
 ## Interaction Model — Intent Capture vs. Direct Manipulation
 
-The Prompt Input Classes above define *what happens* to an input. This section defines *how the user produces one*. The guiding principle: **intent is spatial, not locked in a text box.** This is what keeps Omadia UI from collapsing back into "a chat window with rich rendering".
+The Prompt Input Classes above define *what happens* to an input. This section defines *how the user produces one*. The guiding principle: **intent is spatial, not locked in a text box.** This is what keeps idaria UI from collapsing back into "a chat window with rich rendering".
 
 ### Three layers of input, in frequency order
 
@@ -471,7 +471,7 @@ Context-invoke opens not a thin grey Windows/Mac menu but a **wide, Lume-styled 
 |---|---|---|---|
 | **Deterministic affordances** | the primitive's inherent affordances (Sort · Filter · Group · Select · Export …) | client-side, always | no |
 | **Contextual suggestions** | agent-proposed actions that fit *this* element ("Summarise these 3", "Reassign to Daniel") | **pre-supplied in the tree** via a `suggestedActions` property on the container | no |
-| **Beam field** | "Beam omadia about this…" — free intent, deterministically bound to the target | — | yes, on submit |
+| **Beam field** | "Beam idaria about this…" — free intent, deterministically bound to the target | — | yes, on submit |
 
 **Critical: no turn on panel open.** If contextual suggestions were generated when the panel opens, every context-invoke would cost ~400ms + a turn — fatal. Instead the agent supplies `suggestedActions` when it *builds* the container. The panel opens instantly with deterministic affordances + pre-supplied suggestions; a turn happens only when the user types into the beam field and submits.
 
@@ -797,7 +797,7 @@ The content-addressed id is what makes durable editing tractable: every "blur ap
 
 | Event | Causal fields | Carries | Purpose |
 |---|---|---|---|
-| `surface_snapshot` | `producesRevision: Rn` | full primitive tree + active `omadia-canvas-protocol` + ops-catalog version | Initial render / full replace; starts new revision |
+| `surface_snapshot` | `producesRevision: Rn` | full primitive tree + active `idaria-canvas-protocol` + ops-catalog version | Initial render / full replace; starts new revision |
 | `surface_patch` | `basedOnRevision: Rn`, `producesRevision: Rm` | tree-path-targeted mutations | Incremental update; client rejects if `basedOnRevision` mismatches and requests snapshot |
 | `surface_data_ref_created` | `revision: Rn` | `DataRef + {schema, sizeHint}` | Bulk data available behind signed reference (canonical shape, see above) |
 | `surface_data_ref_invalidated` | `revision: Rn` | `{id, reason}` | Reference expired / changed |
@@ -817,9 +817,9 @@ The content-addressed id is what makes durable editing tractable: every "blur ap
 
 ---
 
-## The Primitive Vocabulary (omadia-canvas-protocol/1.0)
+## The Primitive Vocabulary (idaria-canvas-protocol/1.0)
 
-**24 primitives** in three groups. Criterion for inclusion: must be composable into useful structures across data-aggregation, media, and editor workloads; must be implementable by Tier 1 against the Omadia theme.
+**24 primitives** in three groups. Criterion for inclusion: must be composable into useful structures across data-aggregation, media, and editor workloads; must be implementable by Tier 1 against the idaria theme.
 
 ### Core (data + UI building blocks)
 
@@ -868,7 +868,7 @@ Every primitive optionally carries these:
 | `error` | `{message, severity}` \| null | Per-primitive error |
 | `virtualized` | boolean | Lazy-render hint for large lists/tables |
 | `action` | `{type, payload}` | Click/submit/change binding |
-| `style` | restricted to theme tokens (`compact` / `spacious`, `accent` on/off, …) | Density and emphasis hints within the fixed Omadia theme |
+| `style` | restricted to theme tokens (`compact` / `spacious`, `accent` on/off, …) | Density and emphasis hints within the fixed idaria theme |
 | `continuous-input` | boolean | High-frequency input (brush pressure, slider drag values) |
 | `selection-region` | shape descriptor (`{kind: 'rect'\|'lasso'\|'magic-wand', …}`) | Lasso / rectangle / magic-wand result regions |
 | `realtime-output` | boolean | Tier 1 may render at 60fps from local state |
@@ -876,7 +876,7 @@ Every primitive optionally carries these:
 
 **Spec format**: JSON tree, delivered as Anthropic tool-use argument (`canvas_render(tree)` or `canvas_patch(patches)`). Forced schema = reliable LLM output. Schema-versioned (see "UI Standard Versioning").
 
-**Extension process for new primitives**: maintained by Omadia/Omadia UI developers, bound to a `omadia-canvas-protocol` minor version increment, dropped via RFC + PR. Documented from day one.
+**Extension process for new primitives**: maintained by idaria/idaria UI developers, bound to a `idaria-canvas-protocol` minor version increment, dropped via RFC + PR. Documented from day one.
 
 ---
 
@@ -907,13 +907,13 @@ Tier 1 declares a catalog of operations it implements natively — deterministic
 
 For **shared canvases (v2+)**: `preview` ops stay client-local per member; `durable` ops still follow the Tier-2-revision-then-patch pattern, so all members see the same authoritative state. The mechanic does not need changing — it is already shared-canvas-safe.
 
-**Extension**: catalog versioning aligns with `omadia-canvas-protocol`. New operations require a minor protocol bump. Catalog version is negotiated separately from protocol version at boot (see handshake).
+**Extension**: catalog versioning aligns with `idaria-canvas-protocol`. New operations require a minor protocol bump. Catalog version is negotiated separately from protocol version at boot (see handshake).
 
 ---
 
 ## Style — single material identity (Lume), user-bindable accent palette
 
-**No dynamic skinning in v1.** Omadia UI ships a single material identity — **Lume** (light-as-material). Era-skinning (Norton-Commander-as-visuals vs. Photoshop-as-visuals) is **not** delivered.
+**No dynamic skinning in v1.** idaria UI ships a single material identity — **Lume** (light-as-material). Era-skinning (Norton-Commander-as-visuals vs. Photoshop-as-visuals) is **not** delivered.
 
 **Within Lume, the accent slot is user-bindable** to one of three curated palettes:
 
@@ -937,7 +937,7 @@ This is **not** dynamic skinning. The material (Lume), the typography, the spaci
 
 ## Multiple Canvases (Spaces-style)
 
-Single Omadia UI Host App instance per user system. Within that instance:
+Single idaria UI Host App instance per user system. Within that instance:
 
 - N canvases, each with its own `canvasSessionId`, persistent across app restarts.
 - User-controlled switch between canvases (hotkey, swipe gesture, palette).
@@ -946,7 +946,7 @@ Single Omadia UI Host App instance per user system. Within that instance:
 - No cross-canvas drag in v1 (deferred).
 - Host App can run fullscreen or windowed (user choice, persistent).
 
-**Fullscreen mode** = Win-3-in-DOS analogy: overlays the host OS entirely, Omadia UI is the workspace. **Windowed mode** = lives alongside other apps in the host OS.
+**Fullscreen mode** = Win-3-in-DOS analogy: overlays the host OS entirely, idaria UI is the workspace. **Windowed mode** = lives alongside other apps in the host OS.
 
 ### Canvas activation as an explicit action
 
@@ -969,8 +969,8 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 | Id | Scope | Source |
 |---|---|---|
-| `tenantId` | Per omadia deployment | Server config; propagated into `IncomingTurn.tenantId` (additive SDK change); defaults to `"default"` |
-| `userId` | Across channels for the same human (best effort today; cross-channel merging on omadia Slice-2.5 roadmap) | Channel auth → `IncomingTurn.userRef` |
+| `tenantId` | Per idaria deployment | Server config; propagated into `IncomingTurn.tenantId` (additive SDK change); defaults to `"default"` |
+| `userId` | Across channels for the same human (best effort today; cross-channel merging on idaria Slice-2.5 roadmap) | Channel auth → `IncomingTurn.userRef` |
 | `conversationId` | Per channel-level chat thread | Channel-native |
 | `canvasSessionId` | Per persistent canvas surface | Tier-2 generated, stable across reconnects, persists across Host App restarts |
 | `canvasOwnership` | Per canvas — who owns / has access | Opaque structure; v1 always `{kind: "single-user", userId}`; v2+ can extend to `{kind: "group", groupId, members: userId[]}` without breaking the wire format |
@@ -980,7 +980,7 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 - User preferences: `memory://ui-prefs/<tenantId>/<userId>/<contextKey>` — **context-aware**. Anchored at `<contextKey>="default"`; agent infers context switches from conversation ("Now I'm working on project Q1 Closing") or per-canvas convention.
 - Canvas state: `memory://canvas-state/<tenantId>/<canvasSessionId>`
-- Cross-channel conversation memory: provided by omadia core via `crossChannelConversationMemory@1` capability — depends on omadia core (see "Cross-Channel" below).
+- Cross-channel conversation memory: provided by idaria core via `crossChannelConversationMemory@1` capability — depends on idaria core (see "Cross-Channel" below).
 
 **SDK change**: add `tenantId?: string` to `IncomingTurn` (`incoming.ts:6-19`), additive.
 
@@ -988,15 +988,15 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 ---
 
-## Cross-Channel — Depends on omadia core
+## Cross-Channel — Depends on idaria core
 
-**Requirement**: a user researching on Telegram during the morning commute and continuing in Omadia UI at the office must have their canvas materialise the prior context seamlessly. This is a quality-of-life must-have.
+**Requirement**: a user researching on Telegram during the morning commute and continuing in idaria UI at the office must have their canvas materialise the prior context seamlessly. This is a quality-of-life must-have.
 
-**Dependency**: this requires a `crossChannelConversationMemory@1` capability in omadia core — a durable, user-scoped conversation memory accessible to any channel/orchestrator. Today's `ConversationHistory` is channel-local, in-memory, 10 turns / 2h TTL (`inMemoryConversationHistory.ts`) — insufficient.
+**Dependency**: this requires a `crossChannelConversationMemory@1` capability in idaria core — a durable, user-scoped conversation memory accessible to any channel/orchestrator. Today's `ConversationHistory` is channel-local, in-memory, 10 turns / 2h TTL (`inMemoryConversationHistory.ts`) — insufficient.
 
-**Resolution path**: separate concept/PR-stream against `byte5ai/omadia` main, owned by an agent task outside this repo. The Omadia UI orchestrator (`requires: ["crossChannelConversationMemory@1"]`) loads from this capability at the start of each turn.
+**Resolution path**: separate concept/PR-stream against `byte5ai/idaria` main, owned by an agent task outside this repo. The idaria UI orchestrator (`requires: ["crossChannelConversationMemory@1"]`) loads from this capability at the start of each turn.
 
-**This concept does not specify the omadia core change.** It marks the dependency and assumes the capability exists by the time Omadia UI ships.
+**This concept does not specify the idaria core change.** It marks the dependency and assumes the capability exists by the time idaria UI ships.
 
 ---
 
@@ -1051,9 +1051,9 @@ This pattern is shared-canvas-safe by construction: in v2+ multi-user canvases, 
 
 ---
 
-## omadia-canvas-protocol Versioning
+## idaria-canvas-protocol Versioning
 
-The wire format between Tier 1 (Host App + Channel) and Tier 2 is versioned as **`omadia-canvas-protocol/1.0`** from day one.
+The wire format between Tier 1 (Host App + Channel) and Tier 2 is versioned as **`idaria-canvas-protocol/1.0`** from day one.
 
 **Boot handshake (concrete):**
 
@@ -1100,7 +1100,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 - **Protocol** and **ops catalog** are versioned independently. Catalog may grow faster than protocol (more operations don't need wire-grammar changes).
 - **Minor bump** (`1.1`, `1.2`, …) = additive. Old clients ignore unknown fields/types/operations gracefully.
 - **Major bump** (`2.0`) = breaking. Reserved; not expected in v1 lifecycle.
-- Addition process: maintained by Omadia/Omadia UI developers; RFC + PR; documented in `docs/protocol/<version>.md`.
+- Addition process: maintained by idaria/idaria UI developers; RFC + PR; documented in `docs/protocol/<version>.md`.
 
 **`localOperations` declaration in `handshake_select`** is the authoritative truth for what the connected Tier-1 client can do. Tier 2 reads it and routes Class-B actions accordingly: if the client claims `blur`, Tier 2 sends `surface_local_action(blur, …)`. If not, Tier 2 falls back to a Tier-3 tool. The Host App can ship a subset of the catalog and still work — composition idioms gracefully degrade.
 
@@ -1116,7 +1116,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 
 ---
 
-## SDK changes (minimal, additive against `byte5ai/omadia` main)
+## SDK changes (minimal, additive against `byte5ai/idaria` main)
 
 | Change | Where | Size |
 |---|---|---|
@@ -1128,9 +1128,9 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 | Add `tenantId?: string` to `IncomingTurn` | `harness-channel-sdk/src/incoming.ts:6-19` | one optional field |
 | Add `target?: TargetRef` to `IncomingTurn` — the single canonical target field for canvas-level vs. scoped-prompt routing AND for beam target granularity. Replaces all earlier separate fields (`targetContainerId`, `targetSelection`, `targetElementId`, `targetRegion`, `targetTextRange`) — none of those ship | `harness-channel-sdk/src/incoming.ts:6-19` | one optional field |
 | Add `viewState?` to `IncomingTurn` — per-container client view-state snapshot (sort/filter/group/selection/etc.) for referential continuity | `harness-channel-sdk/src/incoming.ts:6-19` | optional field |
-| Add `suggestedActions?` property to the container primitive schema with `id`/`label`/`effect`/`target`/`validUntilRevision?`/`validWhileDataRefs?`/`prompt?` shape | omadia-canvas-protocol primitive schema (this repo) | schema addition |
-| Add stable-ID requirement to data-carrying primitives: `rowKey`, `itemKey`, `pointKey`, `bufferContentHash`, `textRangeAnchor` (hard requirement, not optional) | omadia-canvas-protocol primitive schema (this repo) | schema addition |
-| Add per-field/per-container mutability capabilities (`editable: true/false` + `type/min/max/pattern/enum`, `canAddItems`, `canRemoveItems`, `canReorder`) to data-carrying primitives | omadia-canvas-protocol primitive schema (this repo) | schema addition |
+| Add `suggestedActions?` property to the container primitive schema with `id`/`label`/`effect`/`target`/`validUntilRevision?`/`validWhileDataRefs?`/`prompt?` shape | idaria-canvas-protocol primitive schema (this repo) | schema addition |
+| Add stable-ID requirement to data-carrying primitives: `rowKey`, `itemKey`, `pointKey`, `bufferContentHash`, `textRangeAnchor` (hard requirement, not optional) | idaria-canvas-protocol primitive schema (this repo) | schema addition |
+| Add per-field/per-container mutability capabilities (`editable: true/false` + `type/min/max/pattern/enum`, `canAddItems`, `canRemoveItems`, `canReorder`) to data-carrying primitives | idaria-canvas-protocol primitive schema (this repo) | schema addition |
 | Add `_pendingMutation:{…}` sentinel for Class-D optimistic updates (client → orchestrator) | `orchestrator.ts:514-590` extractor + `harness-channel-sdk/src/incoming.ts` correlation field | new sentinel + parser |
 | Add `surface_mutation_resolved` event to `ChatStreamEvent` union — resolution of a Class-D mutation by `mutationId` with status (success / modified / rejected / invalid / conflict); reserves `originAuthor` / `originSession` for v2 multi-user provenance | `harness-channel-sdk/src/chatAgent.ts:374-500` | one new discriminated member |
 | Define `TargetRef` as canonical discriminated union (eight variants) — shared type used by beam target fields, `_pendingMutation.target`, `surface_local_action.target`, and `suggestedActions.target` | `plugin-api/src/` (new shared type) | one type + cross-doc refactor |
@@ -1146,11 +1146,11 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 | Document `canvas-output` tool capability declaration | `admin-v1.ts` permissions block | one entry |
 | Document HMAC `dataRef` signing scheme + server-secret rotation | new doc + server middleware spec | doc + middleware in spike |
 
-**Depends on omadia core (separate work-stream):**
+**Depends on idaria core (separate work-stream):**
 
 | Required capability | Why | Status |
 |---|---|---|
-| `crossChannelConversationMemory@1` | Cross-channel state continuity (Telegram → Omadia UI seamless) | Out of scope for this repo; tracked as omadia-core RFC/PR-stream |
+| `crossChannelConversationMemory@1` | Cross-channel state continuity (Telegram → idaria UI seamless) | Out of scope for this repo; tracked as idaria-core RFC/PR-stream |
 
 ---
 
@@ -1162,7 +1162,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 | **Data refs** (bulk rows behind `dataRef`) | Tier 2 datastore | thin scoped store inside the orchestrator plugin, signed-token addressable | Append-only with TTL |
 | **Render detail** (scroll, hover, accordion, unsubmitted inputs, brush buffer, audio cursor) | Tier 1 client, in memory | not persisted, lost on app close (acceptable) | single-client |
 | **User preferences** | `memoryStore@1`, namespace `ui-prefs/<tenantId>/<userId>/<contextKey>` | filesystem-backed; **context-aware** | low-frequency, same per-user mutex pattern |
-| **Cross-channel conversation memory** | omadia core (`crossChannelConversationMemory@1`) | depends on omadia core | provided by core |
+| **Cross-channel conversation memory** | idaria core (`crossChannelConversationMemory@1`) | depends on idaria core | provided by core |
 
 **Editor-class state** (canvas-region buffer, timeline audio/video, vector-path geometry) lives in Tier 1 client render-detail layer. Tier 2 holds metadata + dataRefs to the underlying media files, not the pixel/sample data itself.
 
@@ -1184,7 +1184,7 @@ One smoke test per existing channel proves clean ignore. Migration risk negligib
 
 ## Forward Compatibility: Shared Canvases (v2+)
 
-A planned future capability: multiple users collaborating on the same canvas, conceptually parallel to a Teams group. Omadia core already supports group conversations where memory entries are scoped to all users present at creation time; Omadia UI should be able to ride on that.
+A planned future capability: multiple users collaborating on the same canvas, conceptually parallel to a Teams group. idaria core already supports group conversations where memory entries are scoped to all users present at creation time; idaria UI should be able to ride on that.
 
 **Not in scope for v1.** Not built, not implemented. But the v1 architecture has to leave room for it — refactors of identity, state, and event semantics are expensive once production users are on the system.
 
@@ -1195,7 +1195,7 @@ A planned future capability: multiple users collaborating on the same canvas, co
 | `canvasOwnership` as opaque structure (v1: `{kind: "single-user", userId}`) | Extends to `{kind: "group", groupId, members: userId[]}` without breaking the identity scheme |
 | `treeRevision` specified as opaque identifier (v1: integer) | Wire format unchanged when the implementation moves to Lamport clocks / CRDT op-ids |
 | Channel plugin as fan-out point | v2 multi-cast to all connected members is a channel-implementation detail, not a protocol change |
-| Memory-Scoping delegated to omadia core (we consume `memoryStore@1` / `crossChannelConversationMemory@1`) | Group memory comes for free when core delivers group-scope on those capabilities |
+| Memory-Scoping delegated to idaria core (we consume `memoryStore@1` / `crossChannelConversationMemory@1`) | Group memory comes for free when core delivers group-scope on those capabilities |
 | Single-instance Tier-2 assumption explicitly documented as v1 constraint | Multi-instance / CRDT store is a backend swap, expected, not a surprise |
 | Reserved future event family `presence_*` (separate from `surface_*`) | Awareness data (cursor positions, "X is editing this widget", selection highlights) lands in its own stream without overloading the tree-state events |
 | Local operations catalog routes through Tier 2 (not Tier 1 client direct) | Tier 2 stays the conflict-arbitration point when multiple members trigger operations simultaneously |
@@ -1204,7 +1204,7 @@ A planned future capability: multiple users collaborating on the same canvas, co
 
 - **Conflict resolution strategy**: CRDT (Figma-style), operational transformation (Google-Docs-style), or pessimistic locking (Miro-style per-element locks). Selection follows a survey of the field at v2 spike time, not now.
 - **Awareness UX**: cursor rendering, presence indicators, "X is editing this widget" affordances. UX work, follows once the data model is set.
-- **Permissions model**: view / comment / edit / admin per member. Depends on omadia core's group model — we consume what core provides.
+- **Permissions model**: view / comment / edit / admin per member. Depends on idaria core's group model — we consume what core provides.
 - **Branching / forking** of a shared canvas (e.g. "experiment offline, merge back"). Open question, likely v3+.
 
 ### Things v1 must NOT do that would block v2
@@ -1224,7 +1224,7 @@ This section becomes the input for the v2 design phase. It is not a v1 deliverab
 
 A planned **additive** extension brings rich, agent-generated, **Tier-1-fast**
 interactivity to the canvas — small games, interactive data workflows,
-unusual visualisations (defrag-style), live maps — the Omadia answer to
+unusual visualisations (defrag-style), live maps — the idaria answer to
 sandbox-style "live artifacts", deliberately re-aimed. Its thesis: most of what
 arbitrary-code sandboxes block is blocked by missing **capabilities**, not
 missing **compute** — so it **constrains computation** (a declarative, bounded,
@@ -1240,14 +1240,14 @@ preset library so the agent **authors once and reuses constantly** (not rebuilt
 per turn). It is **forward-compatible** — Lumens ride the same `surface_*`
 grammar, the same DataRef/HMAC scoping, the same authority split, the same
 shared-canvas hooks; the deltas are additive (a `behavior` tree section, the
-`scene` primitive → `omadia-canvas-protocol/1.1`, one optional
+`scene` primitive → `idaria-canvas-protocol/1.1`, one optional
 `surface_capability_*` event family).
 
 - **Rationale / concept:** [`docs/interactivity-concept.md`](docs/interactivity-concept.md)
 - **Normative definition / spec:** [`docs/lumens-spec.md`](docs/lumens-spec.md)
 - **Lume visual treatment:** [`docs/visual-spec.md`](docs/visual-spec.md) §4.13
 - **Reference mockup:** [`docs/mockups/kiosk-lumen-aura.html`](docs/mockups/kiosk-lumen-aura.html)
-- **Agentic desktop mockup:** [`docs/mockups/agentic-desktop.html`](docs/mockups/agentic-desktop.html) ([open it live](https://byte5ai.github.io/omadia-ui/mockups/agentic-desktop.html)), the clickable agentic desktop with three generated applications, including a kiosk Lumen; walkthrough in [`docs/mockups/README.md`](docs/mockups/README.md)
+- **Agentic desktop mockup:** [`docs/mockups/agentic-desktop.html`](docs/mockups/agentic-desktop.html) ([open it live](https://byte5ai.github.io/idaria-ui/mockups/agentic-desktop.html)), the clickable agentic desktop with three generated applications, including a kiosk Lumen; walkthrough in [`docs/mockups/README.md`](docs/mockups/README.md)
 
 Not a v1 deliverable of this base concept; tracked as its own implementation
 workstream.
@@ -1256,12 +1256,12 @@ workstream.
 
 ## Riskiest Assumptions
 
-1. **Top-tier and fast LLMs can reliably emit valid primitive trees as tool-use JSON.** Likely yes for Sonnet/Opus; unproven for Haiku-class on UI-tree synthesis (omadia uses Haiku only as classifier today). Mitigation: `ui_orchestrator_model` configurable; spike with Haiku first, fall back to Sonnet if reliability below threshold.
+1. **Top-tier and fast LLMs can reliably emit valid primitive trees as tool-use JSON.** Likely yes for Sonnet/Opus; unproven for Haiku-class on UI-tree synthesis (idaria uses Haiku only as classifier today). Mitigation: `ui_orchestrator_model` configurable; spike with Haiku first, fall back to Sonnet if reliability below threshold.
 2. **The 24 primitives + traits + local-ops catalog are expressive enough for v1's range** (data aggregation + media + basic editor workloads). Provable only after real sessions. Mitigation: protocol-versioned addition process.
 3. **The Tier-1 local operations catalog is comprehensive enough that editor workloads don't constantly fall back to Tier 3.** A Photoshop-like brush stroke must not hit the server. We assume the v1.0 baseline catalog covers the common cases; AI-driven operations and external-service calls remain Tier 3 as designed.
 4. **Per-session mutex in Tier 2 is enough for production concurrency.** True as long as Tier 2 runs single-instance per deployment. Multi-instance Tier 2 requires CAS-capable store or leader election — out of v1 scope, architecture allows the swap.
 5. **HMAC-signed `dataRef` with rotating server secret is operationally manageable.** Standard pattern; spike must validate the rotation procedure.
-6. **`crossChannelConversationMemory@1` will be delivered by omadia core in time.** Outside this repo's control. If it slips, Omadia UI can ship with per-channel context only (degraded experience) until the core capability lands.
+6. **`crossChannelConversationMemory@1` will be delivered by idaria core in time.** Outside this repo's control. If it slips, idaria UI can ship with per-channel context only (degraded experience) until the core capability lands.
 7. **Composition-idiom library is sufficient to give era-style requests visible value** without dynamic skinning. Empirically falsifiable; if users reject "Norton Commander-as-layout-only", dynamic skinning becomes a v2 addition (reversible).
 
 ---
@@ -1271,25 +1271,25 @@ workstream.
 1. **Use-case walkthroughs**: at least two scenarios traced step-by-step with tier responsibility and event sequence:
    - **Multi-source comparison** (Jira × ERP × HR) — data aggregation lane.
    - **Photo edit micro-task** (apply blur to selection, then AI background removal) — editor lane that exercises both Tier-1 local catalog and Tier-3 AI tool.
-2. **Mockups**: 5 key screens for the data-aggregation walkthrough plus 3 for the editor walkthrough, in the single Omadia theme. Demonstrates the theme works across workload classes.
+2. **Mockups**: 5 key screens for the data-aggregation walkthrough plus 3 for the editor walkthrough, in the single idaria theme. Demonstrates the theme works across workload classes.
 3. **Schema specification**: JSON schemas for the 24 primitives, the traits, the surface event envelope, the sentinel envelope, the local operations catalog. Built during spike; informs PR scoping.
-4. **PR plan** for `byte5ai/omadia` main, ordered for smallest mergeable atomic units:
+4. **PR plan** for `byte5ai/idaria` main, ordered for smallest mergeable atomic units:
    1. `'canvas'` capability + `dispatchService` + `canvas_protocol_version` + version-stripping helper
    2. `IncomingTurn.tenantId?`
    3. `surface_*` event family with revision metadata
    4. `SemanticAnswer.surface` + `ChatTurnResult.surface`
    5. Origin-metadata carry-through + new sentinel extractors
    6. `structured?` output-envelope convention + canvas-output tool capability
-   7. New `omadia-ui-orchestrator` extension plugin
-   8. New `omadia-ui-channel` channel plugin
-   9. `omadia-canvas-protocol/1.0` documentation in this repo
-5. **Separate work-stream** against `byte5ai/omadia` main: `crossChannelConversationMemory@1` capability proposal + implementation.
+   7. New `idaria-ui-orchestrator` extension plugin
+   8. New `idaria-ui-channel` channel plugin
+   9. `idaria-canvas-protocol/1.0` documentation in this repo
+5. **Separate work-stream** against `byte5ai/idaria` main: `crossChannelConversationMemory@1` capability proposal + implementation.
 
 ---
 
 ## Critical files
 
-**Omadia main repo (`byte5ai/omadia`):**
+**idaria main repo (`byte5ai/idaria`):**
 
 - `middleware/src/api/admin-v1.ts` — `'canvas'` capability, `dispatchService`, `canvas_protocol_version`, canvas-output tool capability, version-stripping
 - `middleware/src/plugins/manifestLoader.ts` — accept new manifest fields
@@ -1302,10 +1302,10 @@ workstream.
 - `middleware/packages/harness-channel-sdk/src/chatAgent.ts:250-326` — `ChatTurnResult.surface`
 - `middleware/packages/harness-orchestrator/src/orchestrator.ts:514-590, 903-919` — origin-metadata + new extractors
 - `middleware/packages/plugin-api/src/` — `structured?` envelope convention
-- new package `middleware/packages/omadia-ui-orchestrator/` — Tier-2 extension plugin
-- new package `middleware/packages/omadia-ui-channel/` — Tier-1 server-side channel plugin
+- new package `middleware/packages/idaria-ui-orchestrator/` — Tier-2 extension plugin
+- new package `middleware/packages/idaria-ui-channel/` — Tier-1 server-side channel plugin
 
-**This repo (`byte5ai/omadia-ui`):**
+**This repo (`byte5ai/idaria-ui`):**
 
 - `CONCEPT.md` — this document
 - `docs/protocol/1.0.md` — protocol specification (written during spike)

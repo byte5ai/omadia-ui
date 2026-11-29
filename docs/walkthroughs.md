@@ -1,6 +1,6 @@
 # Use-Case Walkthroughs
 
-Five narrative traces of an Omadia UI session against the architecture in [`../CONCEPT.md`](../CONCEPT.md). Purpose: validate that the wire format, tier responsibilities, and event grammar carry real work end-to-end. Where a step has an architectural risk, it is called out.
+Five narrative traces of an idaria UI session against the architecture in [`../CONCEPT.md`](../CONCEPT.md). Purpose: validate that the wire format, tier responsibilities, and event grammar carry real work end-to-end. Where a step has an architectural risk, it is called out.
 
 | # | Lane | What it stresses uniquely |
 |---|---|---|
@@ -14,13 +14,13 @@ Five narrative traces of an Omadia UI session against the architecture in [`../C
 
 ## Walkthrough 1 — Multi-Source Comparison
 
-**Scenario:** User opens Omadia UI on a Monday morning and types:
+**Scenario:** User opens idaria UI on a Monday morning and types:
 
 > "Show me all open Jira tickets grouped by owner, the remaining ERP hour budget per person next to it, and flag everyone under 8 hours."
 
 | Step | Actor | Event / Action | Tier | Latency class |
 |---|---|---|---|---|
-| 1 | Host App starts | WebSocket open to `omadia-ui-channel` | Tier 1 Client → Tier 1 Server | — |
+| 1 | Host App starts | WebSocket open to `idaria-ui-channel` | Tier 1 Client → Tier 1 Server | — |
 | 2 | Channel plugin | `handshake_offer { protocolVersions: ["1.0"], opsCatalogVersions: ["1.0"], handshakeId }` | Tier 1 Server → Tier 1 Client | — |
 | 3 | Host App | `handshake_select { protocolVersion: "1.0", opsCatalogVersion: "1.0", localOperations: [<full v1.0 baseline>] }` | Tier 1 Client → Tier 1 Server | — |
 | 4 | Channel plugin | `handshake_ack` — streaming phase active | Tier 1 Server → Tier 1 Client | — |
@@ -52,7 +52,7 @@ Five narrative traces of an Omadia UI session against the architecture in [`../C
 
 ## Walkthrough 2 — Photo Edit Micro-Task
 
-**Scenario:** User opens Omadia UI, drags a photo into the canvas, and types:
+**Scenario:** User opens idaria UI, drags a photo into the canvas, and types:
 
 > "Crop this to 16:9, apply a slight blur to the background, and remove the lamp post in the upper right."
 

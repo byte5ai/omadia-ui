@@ -5,16 +5,16 @@ import { normalizeService } from '../../src/main/mdnsBrowser.js';
 describe('normalizeService', () => {
   it('prefers a routable IPv4 over the .local hostname', () => {
     const h = normalizeService({
-      name: 'omadia-box',
+      name: 'idaria-box',
       host: 'box.local',
-      fqdn: 'omadia-box._omadia._tcp.local',
+      fqdn: 'idaria-box._idaria._tcp.local',
       port: 8080,
       addresses: ['fe80::1', '192.168.1.42'],
-      txt: { name: 'Acme Omadia', auth: 'password', proto: '1.0' },
+      txt: { name: 'Acme idaria', auth: 'password', proto: '1.0' },
     });
     expect(h).toEqual({
-      id: 'omadia-box._omadia._tcp.local',
-      name: 'Acme Omadia',
+      id: 'idaria-box._idaria._tcp.local',
+      name: 'Acme idaria',
       address: '192.168.1.42',
       port: 8080,
       authMode: 'password',

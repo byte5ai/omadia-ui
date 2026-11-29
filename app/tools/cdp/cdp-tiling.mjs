@@ -27,7 +27,7 @@ const snap = async () =>
       panes: document.querySelectorAll('.lume-workspace-pane').length,
       focused: document.querySelector('.lume-workspace-pane-focused .lume-pane-bar-title')?.textContent ?? null,
       dividers: document.querySelectorAll('.lume-workspace-divider').length,
-      layout: localStorage.getItem('omadia.ui-prefs.workspace'),
+      layout: localStorage.getItem('idaria.ui-prefs.workspace'),
       sidebarSlots: document.querySelectorAll('.lume-sidebar-item').length,
     })`),
   );

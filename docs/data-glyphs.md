@@ -1,4 +1,4 @@
-# Omadia UI — State as glyph, not prose (proposal)
+# idaria UI — State as glyph, not prose (proposal)
 
 > **The generative layer narrates state it should *show*.** The render patterns
 > already exist (KPI cards, status dots, charts, progress bars); what's missing

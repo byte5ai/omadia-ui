@@ -4,7 +4,7 @@
 /** minimal structural node type — no import from PrimitiveNode (avoid a cycle) */
 export type MenuNode = { type: string; [key: string]: unknown };
 
-const STORAGE_PREFIX = 'omadia.ui-menu.';
+const STORAGE_PREFIX = 'idaria.ui-menu.';
 
 const keyFor = (sessionId: string): string => `${STORAGE_PREFIX}${sessionId}`;
 

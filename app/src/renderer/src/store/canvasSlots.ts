@@ -20,7 +20,7 @@ export interface CanvasSlotMeta {
   agentId?: string;
 }
 
-const STORAGE_KEY = 'omadia.ui-prefs.canvases';
+const STORAGE_KEY = 'idaria.ui-prefs.canvases';
 export const SLOT_COLORS = 6;
 
 export function newSlot(index: number): CanvasSlotMeta {

@@ -7,7 +7,7 @@ Beobachtungen aus dem Live-Test (User):
 
 ## Befund (verifiziert)
 
-- `orchestratorDispatcher.ts:108` (omadia): `input.target` wird NUR in
+- `orchestratorDispatcher.ts:108` (idaria): `input.target` wird NUR in
   `ChatTurnInput.action.target` gethreadet, wenn `metadata.action` existiert.
   Suggested-Action-Klicks senden **Text-Turns** mit `target` → das Target wird
   am Dispatcher verworfen → der Agent kennt die angeklickte Zeile nicht →
@@ -27,7 +27,7 @@ Beobachtungen aus dem Live-Test (User):
   ui-orchestrator hängt `[canvas-target]`-Block (TargetRef-JSON) an den
   Main-Turn mit Instruktion „das ist der referenzierte Datensatz — nicht
   nachfragen". Tests: orchestratorDispatcher + uiOrchestratorPlugin;
-  danach `npm run build -w @omadia/channel-sdk` (dist-Typen!).
+  danach `npm run build -w @idaria/channel-sdk` (dist-Typen!).
 - **Effekt:** Kontext-Klick → direkt der richtige Detail-Turn, keine
   Rückfrage. Spart ~15–25 s (einen ganzen Turn).
 
@@ -61,7 +61,7 @@ Beobachtungen aus dem Live-Test (User):
 
 - E2E: Kursliste → „Teilnehmerliste anzeigen" → Detail OHNE Rückfrage;
   Composer-Timing-Logs gegenprüfen; Choice-Restyle über alle Paletten (⌥⌘P).
-- Deploy: PR #277 push → `docker compose -p omadia-test build middleware &&
+- Deploy: PR #277 push → `docker compose -p idaria-test build middleware &&
   up -d middleware` (Boot-Log: beide Producer-Tools) → `npm run dist` → App
   neu starten.
 

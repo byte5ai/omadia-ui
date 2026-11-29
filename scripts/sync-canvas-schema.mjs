@@ -1,10 +1,10 @@
-// Sync the canonical canvas protocol contract from @omadia/canvas-core into
+// Sync the canonical canvas protocol contract from @idaria/canvas-core into
 // this repo: the 6 JSON schemas (docs/protocol/schema) and the canonical
 // primitive fixtures (docs/protocol/fixtures). No vendored/committed copy =>
 // no drift: both are fetched from the single source of truth at gen/test time.
 //
-// Source: the omadia monorepo's canvas-core package, located robustly below.
-// Set OMADIA_REPO to override.
+// Source: the idaria monorepo's canvas-core package, located robustly below.
+// Set IDARIA_REPO to override.
 //
 // The pre-compiled renderer validator (app/src/renderer/src/validate/
 // validators.generated.mjs) is committed and is what runs at runtime; the
@@ -19,13 +19,13 @@ import { execSync } from 'node:child_process';
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
 
-// Locate the omadia monorepo (which holds @omadia/canvas-core) robustly. The
-// plain `../omadia` sibling breaks when omadia-ui runs from a LINKED GIT
-// WORKTREE: repoRoot is then .../omadia-ui/.claude/worktrees/<name>, so
-// `../omadia` resolves inside the worktree tree and nothing is found. Try, in
-// order: an explicit OMADIA_REPO; the plain sibling; the sibling of the MAIN
+// Locate the idaria monorepo (which holds @idaria/canvas-core) robustly. The
+// plain `../idaria` sibling breaks when idaria-ui runs from a LINKED GIT
+// WORKTREE: repoRoot is then .../idaria-ui/.claude/worktrees/<name>, so
+// `../idaria` resolves inside the worktree tree and nothing is found. Try, in
+// order: an explicit IDARIA_REPO; the plain sibling; the sibling of the MAIN
 // checkout (resolved via git, so any worktree depth works); the conventional
-// ~/sources/omadia. The first candidate that actually contains canvas-core wins.
+// ~/sources/idaria. The first candidate that actually contains canvas-core wins.
 const mainCheckout = (() => {
   try {
     const common = execSync('git rev-parse --path-format=absolute --git-common-dir', {
@@ -39,15 +39,15 @@ const mainCheckout = (() => {
   }
 })();
 const candidateRoots = [
-  process.env.OMADIA_REPO && resolve(repoRoot, process.env.OMADIA_REPO),
-  resolve(repoRoot, '../omadia'),
-  mainCheckout && resolve(mainCheckout, '../omadia'),
-  resolve(homedir(), 'sources/omadia'),
+  process.env.IDARIA_REPO && resolve(repoRoot, process.env.IDARIA_REPO),
+  resolve(repoRoot, '../idaria'),
+  mainCheckout && resolve(mainCheckout, '../idaria'),
+  resolve(homedir(), 'sources/idaria'),
 ].filter(Boolean);
-const omadiaRepo =
+const idariaRepo =
   candidateRoots.find((r) => existsSync(join(r, 'middleware/packages/canvas-core/schema'))) ??
   candidateRoots[0];
-const coreDir = join(omadiaRepo, 'middleware/packages/canvas-core');
+const coreDir = join(idariaRepo, 'middleware/packages/canvas-core');
 const schemaSrc = join(coreDir, 'schema');
 const fixturesSrc = join(coreDir, 'fixtures');
 const schemaDest = join(repoRoot, 'docs/protocol/schema');
@@ -63,16 +63,16 @@ const SCHEMAS = [
 ];
 
 if (!existsSync(schemaSrc)) {
-  if (process.env.OMADIA_SCHEMA_OPTIONAL === '1') {
+  if (process.env.IDARIA_SCHEMA_OPTIONAL === '1') {
     console.warn(
       'sync-canvas-schema: schema sync skipped — building against the committed validator',
     );
     process.exit(0);
   }
   console.error(
-    'sync-canvas-schema: @omadia/canvas-core not found. Tried:\n' +
+    'sync-canvas-schema: @idaria/canvas-core not found. Tried:\n' +
       candidateRoots.map((r) => `  - ${join(r, 'middleware/packages/canvas-core')}`).join('\n') +
-      '\nClone https://github.com/byte5ai/omadia next to omadia-ui, or set OMADIA_REPO.',
+      '\nClone https://github.com/byte5ai/idaria next to idaria-ui, or set IDARIA_REPO.',
   );
   process.exit(1);
 }

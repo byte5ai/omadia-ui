@@ -6,7 +6,7 @@ import type { AuthDiscovery, AuthProvider } from '../shared/ipc.js';
  * Electron-free on purpose so the node test suite exercises it directly.
  */
 
-/** ws(s)://host/omadia-ui/canvas → http(s)://host — the auth API lives on
+/** ws(s)://host/idaria-ui/canvas → http(s)://host — the auth API lives on
  *  the same middleware origin as the canvas WS (NOT the web-ui port). */
 export function wsToHttpOrigin(wsUrl: string): string {
   const u = new URL(wsUrl);
@@ -15,7 +15,7 @@ export function wsToHttpOrigin(wsUrl: string): string {
 }
 
 const TIMEOUT_MS = 5000;
-export const SESSION_COOKIE = 'omadia_session';
+export const SESSION_COOKIE = 'idaria_session';
 
 const apiFetch = (url: string, init?: RequestInit): Promise<Response> =>
   fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'manual' });
@@ -51,7 +51,7 @@ export type PasswordLoginResult =
   | { ok: true; cookie: string; expiresAt?: number }
   | { ok: false; error: 'invalid_credentials' | 'unknown_provider' | 'unreachable'; detail?: string };
 
-/** Extract `omadia_session=…` (and its Max-Age, if present) from Set-Cookie. */
+/** Extract `idaria_session=…` (and its Max-Age, if present) from Set-Cookie. */
 function sessionFromSetCookie(headers: string[]): { cookie: string; expiresAt?: number } | null {
   const raw = headers.find((h) => h.startsWith(`${SESSION_COOKIE}=`));
   if (!raw) return null;
@@ -66,7 +66,7 @@ function sessionFromSetCookie(headers: string[]): { cookie: string; expiresAt?: 
 }
 
 /** POST /api/v1/auth/login/:providerId with {email, password} — success sets
- *  the `omadia_session` cookie this client lifts into the vault. */
+ *  the `idaria_session` cookie this client lifts into the vault. */
 export async function loginWithPassword(
   origin: string,
   providerId: string,

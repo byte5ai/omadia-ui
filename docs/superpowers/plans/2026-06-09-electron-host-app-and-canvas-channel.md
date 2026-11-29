@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the Tier-1 Electron Canvas Host App (greenfield, this repo) that speaks `omadia-canvas-protocol/1.0` end-to-end against a stub server and against the real `omadia-ui-channel`, and close the two remaining gaps in that channel plugin in `byte5ai/omadia`.
+**Goal:** Build the Tier-1 Electron Canvas Host App (greenfield, this repo) that speaks `idaria-canvas-protocol/1.0` end-to-end against a stub server and against the real `idaria-ui-channel`, and close the two remaining gaps in that channel plugin in `byte5ai/idaria`.
 
-**Architecture:** Three-process Electron app (main = window mgmt + auth + WebSocket client; preload = `contextBridge`; renderer = React + Ajv-2020 whitelist validator + revision-disciplined canvas store + primitive renderer for the Walkthrough-1 subset). The server side largely **already exists** in `odoo-bot` main: PR-11 `registerWebSocket` (merged), `omadia-ui-channel` with handshake/turn/fan-out (#173/#209), `omadia-ui-orchestrator` skeleton + inert surface synthesis (#171/#235). Part B therefore only threads two missing client-context fields through the existing channel.
+**Architecture:** Three-process Electron app (main = window mgmt + auth + WebSocket client; preload = `contextBridge`; renderer = React + Ajv-2020 whitelist validator + revision-disciplined canvas store + primitive renderer for the Walkthrough-1 subset). The server side largely **already exists** in `odoo-bot` main: PR-11 `registerWebSocket` (merged), `idaria-ui-channel` with handshake/turn/fan-out (#173/#209), `idaria-ui-orchestrator` skeleton + inert surface synthesis (#171/#235). Part B therefore only threads two missing client-context fields through the existing channel.
 
 **Tech Stack:** Electron + electron-vite + React 18 + TypeScript (strict) + Ajv 2020 + `ws` + vitest (this repo); Node 22 + `node:test` via tsx (odoo-bot middleware, existing convention).
 
@@ -16,8 +16,8 @@
 |---|---|---|
 | Protocol spec + 6 JSON Schemas (draft-2020-12) | ✅ done | `docs/protocol/1.0.md`, `docs/protocol/schema/` |
 | SDK surface (`surface_*` events, `TargetRef`, `IncomingTurn.target/viewState`, `registerWebSocket`) | ✅ merged | odoo-bot #167–#170, PR-11 |
-| `omadia-ui-channel` (discovery route `/omadia-ui/info`, WS `/omadia-ui/canvas`, handshake offer→select→ack, turn serialisation, `surface_*` 1:1 fan-out, `agent_text_delta`/`turn_complete`/`turn_error`, subject-namespaced `conversationId`) | ✅ merged | odoo-bot #173 + #209, `middleware/packages/omadia-ui-channel/` |
-| `omadia-ui-orchestrator` (`canvasChatAgent`, surface synthesis from `_pendingCanvasTree`) | ✅ merged but **inert** — `authorizedToolNames` is empty until a producer tool ships (PR-9b-2) | odoo-bot #171 + #235 |
+| `idaria-ui-channel` (discovery route `/idaria-ui/info`, WS `/idaria-ui/canvas`, handshake offer→select→ack, turn serialisation, `surface_*` 1:1 fan-out, `agent_text_delta`/`turn_complete`/`turn_error`, subject-namespaced `conversationId`) | ✅ merged | odoo-bot #173 + #209, `middleware/packages/idaria-ui-channel/` |
+| `idaria-ui-orchestrator` (`canvasChatAgent`, surface synthesis from `_pendingCanvasTree`) | ✅ merged but **inert** — `authorizedToolNames` is empty until a producer tool ships (PR-9b-2) | odoo-bot #171 + #235 |
 | **Electron Host App** | ❌ zero code — this repo is docs-only | this plan, Part A |
 | Channel gaps: `handshake_select.localOperations` is parsed but **dropped**; client `turn` cannot carry an **action** (Walkthrough 1 step 15) | ❌ | this plan, Part B |
 
@@ -34,7 +34,7 @@
 ## File structure
 
 ```
-omadia-ui/
+idaria-ui/
   app/                                   # NEW — the Electron Host App package
     package.json, electron.vite.config.ts, vitest.config.ts,
     tsconfig.json, tsconfig.node.json, tsconfig.web.json, eslint.config.mjs
@@ -45,7 +45,7 @@ omadia-ui/
       main/index.ts                      # app lifecycle, BrowserWindow, IPC wiring
       main/handshake.ts                  # pure client handshake state machine
       main/canvasSocket.ts               # ws client + reconnect + session persistence
-      main/auth.ts                       # login-window omadia_session cookie capture
+      main/auth.ts                       # login-window idaria_session cookie capture
       preload/index.ts                   # contextBridge bridge
       renderer/
         index.html
@@ -59,13 +59,13 @@ omadia-ui/
     tools/stub-server/stubServer.ts
     tools/stub-server/recordings/wt1.json
 odoo-bot (worktree)                      # Part B — two additive channel edits
-  middleware/packages/omadia-ui-channel/src/{protocol.ts, canvasConnection.ts}
+  middleware/packages/idaria-ui-channel/src/{protocol.ts, canvasConnection.ts}
   middleware/test/uiChannelWebSocket.test.ts
 ```
 
 ---
 
-# Part A — Electron Host App (repo: `omadia-ui`)
+# Part A — Electron Host App (repo: `idaria-ui`)
 
 ### Task A1: Scaffold the `app/` package
 
@@ -87,7 +87,7 @@ npm i -D electron electron-vite @vitejs/plugin-react typescript vitest ws ajv ts
 
 ```json
 {
-  "name": "@omadia/ui-host-app",
+  "name": "@idaria/ui-host-app",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -269,8 +269,8 @@ describe('parseServerMessage', () => {
 
 ```ts
 /**
- * omadia-canvas-protocol/1.0 — client-side wire types.
- * Server counterpart: byte5ai/omadia middleware/packages/omadia-ui-channel/src/protocol.ts.
+ * idaria-canvas-protocol/1.0 — client-side wire types.
+ * Server counterpart: byte5ai/idaria middleware/packages/idaria-ui-channel/src/protocol.ts.
  * Where this file and docs/protocol/schema/ disagree, the schema wins.
  */
 
@@ -482,7 +482,7 @@ export type HandshakeAction =
   | { kind: 'fail'; reason: string };
 
 /**
- * Pure client half of the omadia-canvas-protocol/1.0 boot handshake
+ * Pure client half of the idaria-canvas-protocol/1.0 boot handshake
  * (offer → select → ack, one downgrade retry on handshake_error).
  * Transport-agnostic: feed it parsed server messages, act on the returned action.
  */
@@ -796,8 +796,8 @@ for (const schema of [dataRef, targetRef, canvasTree, handshake, sentinels, surf
   ajv.addSchema(schema);
 }
 
-const treeValidate = ajv.getSchema('https://omadia.ai/protocol/1.0/canvas-tree.schema.json');
-const surfaceValidate = ajv.getSchema('https://omadia.ai/protocol/1.0/surface-events.schema.json');
+const treeValidate = ajv.getSchema('https://idaria.ai/protocol/1.0/canvas-tree.schema.json');
+const surfaceValidate = ajv.getSchema('https://idaria.ai/protocol/1.0/surface-events.schema.json');
 if (!treeValidate || !surfaceValidate) {
   throw new Error('protocol schemas failed to compile — check docs/protocol/schema/*.json $id values');
 }
@@ -1091,8 +1091,8 @@ export function applyServerMessage(state: CanvasState, msg: ServerMessage): Appl
 
 ```ts
 /**
- * Dev/test stand-in for omadia-ui-channel: serves the canvas WebSocket at
- * /omadia-ui/canvas, runs the offer→select→ack handshake, and replays the
+ * Dev/test stand-in for idaria-ui-channel: serves the canvas WebSocket at
+ * /idaria-ui/canvas, runs the offer→select→ack handshake, and replays the
  * Walkthrough-1 recording once per incoming `turn`. No auth — local dev only.
  */
 import { readFileSync } from 'node:fs';
@@ -1113,7 +1113,7 @@ function stamp(message: Record<string, unknown>, turnId: string, canvasSessionId
 }
 
 export function startStubServer(port = 0): Promise<{ port: number; close: () => Promise<void> }> {
-  const wss = new WebSocketServer({ port, path: '/omadia-ui/canvas' });
+  const wss = new WebSocketServer({ port, path: '/idaria-ui/canvas' });
 
   wss.on('connection', (ws: WebSocket) => {
     const handshakeId = `hs-${Math.random().toString(36).slice(2)}`;
@@ -1175,7 +1175,7 @@ export function startStubServer(port = 0): Promise<{ port: number; close: () => 
 // CLI entry: `npm run stub-server`
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop() ?? '')) {
   void startStubServer(8181).then(({ port }) =>
-    console.log(`omadia-ui stub server: ws://127.0.0.1:${port}/omadia-ui/canvas`),
+    console.log(`idaria-ui stub server: ws://127.0.0.1:${port}/idaria-ui/canvas`),
   );
 }
 ```
@@ -1196,7 +1196,7 @@ afterAll(async () => { await server.close(); });
 
 describe('stub server (WT1 replay)', () => {
   it('handshakes and replays a schema-valid WT1 sequence', async () => {
-    const ws = new WebSocket(`ws://127.0.0.1:${server.port}/omadia-ui/canvas`);
+    const ws = new WebSocket(`ws://127.0.0.1:${server.port}/idaria-ui/canvas`);
     const received: ServerMessage[] = [];
 
     await new Promise<void>((resolve, reject) => {
@@ -1466,7 +1466,7 @@ body { background: var(--lume-bg); color: var(--lume-text); font-family: var(--l
 import type { ClientTurn, ServerMessage } from './protocol.js';
 
 export interface ConnectOptions {
-  /** ws(s)://host/omadia-ui/canvas */
+  /** ws(s)://host/idaria-ui/canvas */
   url: string;
   /** true → run the login-window cookie flow before connecting */
   useAuth: boolean;
@@ -1478,7 +1478,7 @@ export interface ConnectionStatus {
   detail?: string;
 }
 
-export interface OmadiaCanvasApi {
+export interface IdariaCanvasApi {
   connect(opts: ConnectOptions): Promise<void>;
   sendTurn(turn: ClientTurn): void;
   requestResync(): void;
@@ -1499,7 +1499,7 @@ export const IPC = {
 
 ```ts
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import { IPC, type ConnectOptions, type ConnectionStatus, type OmadiaCanvasApi } from '../shared/ipc.js';
+import { IPC, type ConnectOptions, type ConnectionStatus, type IdariaCanvasApi } from '../shared/ipc.js';
 import type { ClientTurn, ServerMessage } from '../shared/protocol.js';
 
 const subscribe = <T>(channel: string, cb: (payload: T) => void): (() => void) => {
@@ -1508,7 +1508,7 @@ const subscribe = <T>(channel: string, cb: (payload: T) => void): (() => void) =
   return () => ipcRenderer.removeListener(channel, listener);
 };
 
-const api: OmadiaCanvasApi = {
+const api: IdariaCanvasApi = {
   connect: (opts: ConnectOptions) => ipcRenderer.invoke(IPC.connect, opts),
   sendTurn: (turn: ClientTurn) => ipcRenderer.send(IPC.turn, turn),
   requestResync: () => ipcRenderer.send(IPC.resync),
@@ -1516,16 +1516,16 @@ const api: OmadiaCanvasApi = {
   onStatus: (cb: (status: ConnectionStatus) => void) => subscribe(IPC.status, cb),
 };
 
-contextBridge.exposeInMainWorld('omadiaCanvas', api);
+contextBridge.exposeInMainWorld('idariaCanvas', api);
 ```
 
 - [ ] **Step 3: Write `app/src/renderer/src/api.d.ts`**
 
 ```ts
-import type { OmadiaCanvasApi } from '../../shared/ipc.js';
+import type { IdariaCanvasApi } from '../../shared/ipc.js';
 
 declare global {
-  interface Window { omadiaCanvas: OmadiaCanvasApi }
+  interface Window { idariaCanvas: IdariaCanvasApi }
 }
 export {};
 ```
@@ -1561,7 +1561,7 @@ describe('CanvasSocket', () => {
     let persisted: string | undefined;
 
     const socket = new CanvasSocket({
-      url: `ws://127.0.0.1:${server.port}/omadia-ui/canvas`,
+      url: `ws://127.0.0.1:${server.port}/idaria-ui/canvas`,
       localOperations: [],
       session: { load: () => persisted, save: (id) => { persisted = id; } },
       onMessage: (m) => messages.push(m),
@@ -1606,7 +1606,7 @@ export interface SessionPersistence {
 
 export interface CanvasSocketOptions {
   url: string;
-  /** `omadia_session=…` header value; omit for the stub server */
+  /** `idaria_session=…` header value; omit for the stub server */
   cookie?: string;
   localOperations: string[];
   session: SessionPersistence;
@@ -1617,7 +1617,7 @@ export interface CanvasSocketOptions {
 const BACKOFF_MS = [1000, 2000, 5000, 10_000, 30_000] as const;
 
 /**
- * Owns the WebSocket to omadia-ui-channel: handshake on every (re)connect,
+ * Owns the WebSocket to idaria-ui-channel: handshake on every (re)connect,
  * exponential-backoff reconnect, canvasSessionId persistence across sessions.
  * Resync (surfaceSeq gap / revision mismatch) = reconnect + re-select with the
  * same canvasSessionId — the v1 snapshot-re-request mechanism.
@@ -1756,8 +1756,8 @@ export function createFileSessionStore(userDataDir: string): SessionPersistence 
 import { BrowserWindow } from 'electron';
 
 /**
- * Acquire the kernel session: open the omadia login page in a window and poll
- * its partition for the `omadia_session` cookie the WebSocketRegistry verifies
+ * Acquire the kernel session: open the idaria login page in a window and poll
+ * its partition for the `idaria_session` cookie the WebSocketRegistry verifies
  * pre-upgrade (PR-11: verifySession + Entra whitelist, 401/403 before the 101).
  * Works for both local-credential and OIDC logins — we only need the cookie.
  */
@@ -1765,20 +1765,20 @@ export async function acquireSessionCookie(httpOrigin: string): Promise<string> 
   const win = new BrowserWindow({
     width: 480,
     height: 680,
-    title: 'Sign in to Omadia',
-    webPreferences: { partition: 'persist:omadia-auth', contextIsolation: true, nodeIntegration: false },
+    title: 'Sign in to idaria',
+    webPreferences: { partition: 'persist:idaria-auth', contextIsolation: true, nodeIntegration: false },
   });
   await win.loadURL(httpOrigin);
 
   return new Promise<string>((resolve, reject) => {
     const ses = win.webContents.session;
     const poll = setInterval(() => {
-      void ses.cookies.get({ name: 'omadia_session' }).then((cookies) => {
+      void ses.cookies.get({ name: 'idaria_session' }).then((cookies) => {
         const c = cookies[0];
         if (c) {
           clearInterval(poll);
           win.close();
-          resolve(`omadia_session=${c.value}`);
+          resolve(`idaria_session=${c.value}`);
         }
       });
     }, 500);
@@ -1851,7 +1851,7 @@ ipcMain.handle(IPC.connect, async (_e, opts: ConnectOptions) => {
   socket?.close();
   let cookie: string | undefined;
   if (opts.useAuth) {
-    const httpOrigin = opts.url.replace(/^ws/, 'http').replace(/\/omadia-ui\/canvas$/, '');
+    const httpOrigin = opts.url.replace(/^ws/, 'http').replace(/\/idaria-ui\/canvas$/, '');
     cookie = await acquireSessionCookie(httpOrigin);
   }
   socket = new CanvasSocket({
@@ -1903,7 +1903,7 @@ git add -A && git commit -m "feat(app): Electron main process — window, menu h
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
-    <title>Omadia UI</title>
+    <title>idaria UI</title>
   </head>
   <body>
     <div id="root"></div>
@@ -1930,8 +1930,8 @@ import type { ConnectionStatus } from '../../shared/ipc.js';
 import { applyServerMessage, initialCanvasState, type CanvasState } from './store/canvasStore.js';
 import { PrimitiveNode, type PrimitiveAction, type PrimitiveJson } from './render/PrimitiveNode.js';
 
-const WS_URL = import.meta.env.VITE_OMADIA_WS_URL ?? 'ws://127.0.0.1:8181/omadia-ui/canvas';
-const USE_AUTH = import.meta.env.VITE_OMADIA_USE_AUTH === '1' || WS_URL.startsWith('wss');
+const WS_URL = import.meta.env.VITE_IDARIA_WS_URL ?? 'ws://127.0.0.1:8181/idaria-ui/canvas';
+const USE_AUTH = import.meta.env.VITE_IDARIA_USE_AUTH === '1' || WS_URL.startsWith('wss');
 
 export function App() {
   const [canvas, setCanvas] = useState<CanvasState>(initialCanvasState);
@@ -1941,13 +1941,13 @@ export function App() {
   stateRef.current = canvas;
 
   useEffect(() => {
-    const offMsg = window.omadiaCanvas.onServerMessage((msg) => {
+    const offMsg = window.idariaCanvas.onServerMessage((msg) => {
       const { state, resync } = applyServerMessage(stateRef.current, msg);
       setCanvas(state);
-      if (resync) window.omadiaCanvas.requestResync();
+      if (resync) window.idariaCanvas.requestResync();
     });
-    const offStatus = window.omadiaCanvas.onStatus(setStatus);
-    void window.omadiaCanvas.connect({ url: WS_URL, useAuth: USE_AUTH });
+    const offStatus = window.idariaCanvas.onStatus(setStatus);
+    void window.idariaCanvas.connect({ url: WS_URL, useAuth: USE_AUTH });
     return () => {
       offMsg();
       offStatus();
@@ -1957,13 +1957,13 @@ export function App() {
   const submitPrompt = () => {
     const text = draft.trim();
     if (!text) return;
-    window.omadiaCanvas.sendTurn({ type: 'turn', turnId: crypto.randomUUID(), text });
+    window.idariaCanvas.sendTurn({ type: 'turn', turnId: crypto.randomUUID(), text });
     setCanvas((c) => ({ ...c, turnPending: true, prose: '' }));
     setDraft('');
   };
 
   const onAction = (action: PrimitiveAction) => {
-    window.omadiaCanvas.sendTurn({
+    window.idariaCanvas.sendTurn({
       type: 'turn',
       turnId: crypto.randomUUID(),
       action: { type: action.type, payload: action.payload },
@@ -1981,7 +1981,7 @@ export function App() {
           <div className="lume-coldstart">
             <input
               autoFocus
-              placeholder={status.state === 'ready' ? 'Ask omadia…' : `(${status.state}${status.detail ? `: ${status.detail}` : ''})`}
+              placeholder={status.state === 'ready' ? 'Ask idaria…' : `(${status.state}${status.detail ? `: ${status.detail}` : ''})`}
               disabled={status.state !== 'ready'}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -1995,7 +1995,7 @@ export function App() {
         <div className="lume-prose-strip">
           <input
             style={{ width: '100%', background: 'transparent', border: 'none', color: 'inherit', outline: 'none' }}
-            placeholder={canvas.turnPending ? 'working…' : '⌘K — ask omadia…'}
+            placeholder={canvas.turnPending ? 'working…' : '⌘K — ask idaria…'}
             disabled={canvas.turnPending || status.state !== 'ready'}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -2073,8 +2073,8 @@ carries `action` (button/row clicks) which rides
 - [ ] **Step 1: Write `app/electron-builder.yml`**
 
 ```yaml
-appId: ai.omadia.ui
-productName: Omadia UI
+appId: ai.idaria.ui
+productName: idaria UI
 directories:
   output: dist
 files:
@@ -2090,22 +2090,22 @@ mac:
 - [ ] **Step 2: Build and launch the artifact**
 
 Run: `cd app && npm run dist`
-Expected: `dist/Omadia UI-0.1.0-arm64.dmg` + `.zip` produced; mounting the dmg and launching the app shows the cold-start prompt (stub not running → status `connecting`/`failed` in the placeholder — correct behavior).
+Expected: `dist/idaria UI-0.1.0-arm64.dmg` + `.zip` produced; mounting the dmg and launching the app shows the cold-start prompt (stub not running → status `connecting`/`failed` in the placeholder — correct behavior).
 
 - [ ] **Step 3: Commit** — `git add -A && git commit -m "build(app): unsigned electron-builder dmg/zip target"`
 
 ---
 
-### Task A15: Manual gate against the real omadia server
+### Task A15: Manual gate against the real idaria server
 
 No file changes — verification only (requires a running odoo-bot deployment).
 
-- [ ] **Step 1: Start omadia core locally** (from `/Users/marcelwege/sources/odoo-bot/middleware`, per that repo's README/AGENTS.md run instructions; canvas channel + orchestrator activate automatically — both are auto-discovered plugins).
-- [ ] **Step 2: Verify discovery**: `curl -s http://localhost:<PORT>/omadia-ui/info` → JSON advertising `protocolVersions: ["1.0"]` and the canvas capability.
+- [ ] **Step 1: Start idaria core locally** (from `/Users/marcelwege/sources/odoo-bot/middleware`, per that repo's README/AGENTS.md run instructions; canvas channel + orchestrator activate automatically — both are auto-discovered plugins).
+- [ ] **Step 2: Verify discovery**: `curl -s http://localhost:<PORT>/idaria-ui/info` → JSON advertising `protocolVersions: ["1.0"]` and the canvas capability.
 - [ ] **Step 3: Run the app against it**:
 
 ```bash
-cd app && VITE_OMADIA_WS_URL=ws://localhost:<PORT>/omadia-ui/canvas VITE_OMADIA_USE_AUTH=1 npm run dev
+cd app && VITE_IDARIA_WS_URL=ws://localhost:<PORT>/idaria-ui/canvas VITE_IDARIA_USE_AUTH=1 npm run dev
 ```
 
 Expected: login window opens → sign in → window closes → status `ready` → submit a prompt → **prose streams into the prose strip** (`agent_text_delta`), `turn_complete` settles the turn. **No canvas tree renders yet** — expected: the orchestrator's `authorizedToolNames` allow-set is empty until PR-9b-2 ships a `canvas-output` producer tool. Auth failure (401/403 before the WS 101) must surface as status `failed`, not a crash.
@@ -2117,7 +2117,7 @@ git add docs/spike-report.md && git commit -m "docs(spike): record M1 real-serve
 
 ---
 
-# Part B — Channel plugin gaps (repo: `byte5ai/omadia` via odoo-bot worktree)
+# Part B — Channel plugin gaps (repo: `byte5ai/idaria` via odoo-bot worktree)
 
 > Process constraints (AGENTS.md, hook-enforced): work in a **worktree**, one logical change per PR, `<70`-char conventional title, docs in the same PR, four Required checks green, **no Co-Authored-By trailers**. Pre-flight from `middleware/`: `npm ci --include=optional && npm run build && npm run lint && npm run typecheck && npm test`.
 
@@ -2126,8 +2126,8 @@ git add docs/spike-report.md && git commit -m "docs(spike): record M1 real-serve
 One logical change: complete the client-context passthrough the canvas wire already defines (`handshake_select.localOperations` is currently parsed but dropped; a `turn` cannot carry a structured action — Walkthrough 1 step 15).
 
 **Files:**
-- Modify: `middleware/packages/omadia-ui-channel/src/protocol.ts` (add `action` to `ClientTurn`)
-- Modify: `middleware/packages/omadia-ui-channel/src/canvasConnection.ts`
+- Modify: `middleware/packages/idaria-ui-channel/src/protocol.ts` (add `action` to `ClientTurn`)
+- Modify: `middleware/packages/idaria-ui-channel/src/canvasConnection.ts`
 - Test: `middleware/test/uiChannelWebSocket.test.ts` (extend)
 
 - [ ] **Step 1: Create the worktree + branch**
@@ -2149,7 +2149,7 @@ test('threads localOperations and turn action into IncomingTurn.metadata', async
     onMessage: (cb: (d: string) => void) => { onMessage = cb; },
     onClose: () => {},
     close: () => {},
-    request: { url: '/omadia-ui/canvas', headers: {} },
+    request: { url: '/idaria-ui/canvas', headers: {} },
   };
   const turns: IncomingTurn[] = [];
   handleCanvasSocket(socket, { subject: 'u1', provider: 'local' } as ChannelSessionClaims, {
@@ -2241,18 +2241,18 @@ Expected: four Required checks green (`middleware`, `web-ui`, `schema`, `audit`)
 
 ---
 
-# Part C — Tier-2 Haiku composition (repo: `byte5ai/omadia`, PR-9b-2 slice)
+# Part C — Tier-2 Haiku composition (repo: `byte5ai/idaria`, PR-9b-2 slice)
 
 > Same AGENTS.md process constraints as Part B. Run **after** Part A (the spike's tree-validity probe — ≥50 composition prompts, ≥95% first-attempt schema-valid with one bounded repair retry — is the gate that keeps `ui_orchestrator_model` on Haiku; below the gate, pin it to Sonnet per implementation-plan §8).
 >
-> **Current state being extended** (`middleware/packages/omadia-ui-orchestrator/`): `plugin.ts` publishes `canvasChatAgent` as a lazy 1:1 delegate to `chatAgent`; `surfaceSynthesis.ts` only converts `_pendingCanvasTree` → `surface_snapshot`, gated on the hardcoded-empty `CANVAS_OUTPUT_TOOLS`. No LLM call, no skeleton, no requirement handoff exists.
+> **Current state being extended** (`middleware/packages/idaria-ui-orchestrator/`): `plugin.ts` publishes `canvasChatAgent` as a lazy 1:1 delegate to `chatAgent`; `surfaceSynthesis.ts` only converts `_pendingCanvasTree` → `surface_snapshot`, gated on the hardcoded-empty `CANVAS_OUTPUT_TOOLS`. No LLM call, no skeleton, no requirement handoff exists.
 
 ### Task C1: Composition module — Haiku skeleton + data requirements (validator-gated)
 
 **Files:**
-- Create: `middleware/packages/omadia-ui-orchestrator/src/composition.ts`
-- Create: `middleware/packages/omadia-ui-orchestrator/schema/` (vendored copy of `omadia-ui/docs/protocol/schema/*.json` — the 1.0 spec is frozen/versioned, so the copy is pinned, with a header comment naming the source)
-- Create: `middleware/packages/omadia-ui-orchestrator/src/treeValidator.ts` (Ajv-2020 wrapper, same shape as Part A Task A5 — add `ajv` to this package's dependencies)
+- Create: `middleware/packages/idaria-ui-orchestrator/src/composition.ts`
+- Create: `middleware/packages/idaria-ui-orchestrator/schema/` (vendored copy of `idaria-ui/docs/protocol/schema/*.json` — the 1.0 spec is frozen/versioned, so the copy is pinned, with a header comment naming the source)
+- Create: `middleware/packages/idaria-ui-orchestrator/src/treeValidator.ts` (Ajv-2020 wrapper, same shape as Part A Task A5 — add `ajv` to this package's dependencies)
 - Test: `middleware/test/uiOrchestratorComposition.test.ts`
 
 - [ ] **Step 1: Verify the LLM client surface before writing code** (do not guess the API):
@@ -2269,7 +2269,7 @@ Record the service key and the minimal call signature actually used. The composi
 // middleware/test/uiOrchestratorComposition.test.ts
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { composeSkeleton, FALLBACK_SKELETON } from '@omadia/ui-orchestrator/dist/composition.js';
+import { composeSkeleton, FALLBACK_SKELETON } from '@idaria/ui-orchestrator/dist/composition.js';
 
 const VALID = JSON.stringify({
   tree: {
@@ -2357,7 +2357,7 @@ export const FALLBACK_SKELETON = {
   children: [{ type: 'status', id: 'st', text: 'Working on it…', loading: 'spinner' }],
 } as const;
 
-const SYSTEM_PROMPT = `You are the Omadia UI Tier-2 composer. Given a user request, emit ONLY a JSON object:
+const SYSTEM_PROMPT = `You are the idaria UI Tier-2 composer. Given a user request, emit ONLY a JSON object:
 { "tree": <primitive tree>, "dataRequirements": [{ "containerId", "description", "dataClass"?, "fields": [{ "fieldKey", "label", "type"? }] }] }
 The tree is a SKELETON for data still being fetched: data-carrying primitives use loading:"skeleton" and empty rows/items. Use only these primitives: container, heading, text, table, list, tree, button, input, choice, toggle, image, chart, form, toolbar, menubar, tabs, pane, status, progress, divider. Every container needs a stable "id"; table columns need fieldKey+label. dataRequirements must name, per data-carrying container, exactly the fields the content agents must deliver. No prose, no markdown fences — raw JSON only.`;
 
@@ -2432,9 +2432,9 @@ export async function composeSkeleton(opts: {
 ### Task C2: Skeleton-first emission + requirement handoff to the main turn
 
 **Files:**
-- Modify: `middleware/packages/omadia-ui-orchestrator/src/plugin.ts`
-- Modify: `middleware/packages/omadia-ui-orchestrator/src/surfaceSynthesis.ts` (accept an injected initial snapshot / starting `surfaceSeq` + revision)
-- Modify: `middleware/packages/omadia-ui-orchestrator/manifest.yaml` (setup fields)
+- Modify: `middleware/packages/idaria-ui-orchestrator/src/plugin.ts`
+- Modify: `middleware/packages/idaria-ui-orchestrator/src/surfaceSynthesis.ts` (accept an injected initial snapshot / starting `surfaceSeq` + revision)
+- Modify: `middleware/packages/idaria-ui-orchestrator/manifest.yaml` (setup fields)
 - Test: extend `middleware/test/uiOrchestratorComposition.test.ts`
 
 - [ ] **Step 1: Verify the delegated-input shape** (do not guess — the handoff augments the turn text):
@@ -2539,8 +2539,8 @@ setup:
 ### Task C3: `_pendingStructuredPayload` → `surface_patch` composition
 
 **Files:**
-- Modify: `middleware/packages/omadia-ui-orchestrator/src/surfaceSynthesis.ts`
-- Create: `middleware/packages/omadia-ui-orchestrator/src/patchComposition.ts`
+- Modify: `middleware/packages/idaria-ui-orchestrator/src/surfaceSynthesis.ts`
+- Create: `middleware/packages/idaria-ui-orchestrator/src/patchComposition.ts`
 - Test: extend `middleware/test/uiOrchestratorComposition.test.ts`
 
 - [ ] **Step 1: Write the failing test** — feed the synthesiser a fake base stream where an authorised tool returns a `_pendingStructuredPayload` whose `data.rows` match a `dataRequirements` entry; expect a `surface_patch` with `basedOnRevision` = the skeleton revision, RFC-6902-subset ops appending rows by `rowKey` (the Part A13 pinned grammar), and a post-patch tree that passes `validateTree`. A payload that matches **no** requirement (unknown containerId) must yield a full recomposition `surface_snapshot` instead, never a malformed patch.

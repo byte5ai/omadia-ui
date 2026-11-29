@@ -1,12 +1,12 @@
 /**
- * omadia-canvas-protocol/1.0 — client-side wire types.
- * Server counterpart: byte5ai/omadia middleware/packages/omadia-ui-channel/src/protocol.ts.
+ * idaria-canvas-protocol/1.0 — client-side wire types.
+ * Server counterpart: byte5ai/idaria middleware/packages/idaria-ui-channel/src/protocol.ts.
  * Where this file and docs/protocol/schema/ disagree, the schema wins.
  */
 
-// ── agents (omadia-canvas-protocol/1.1 additive, issue #52) ──
+// ── agents (idaria-canvas-protocol/1.1 additive, issue #52) ──
 // Wire copies of the server's `AgentSpeaker` / `SystemSpeaker`
-// (omadia-ui-support `@omadia/ui-channel` protocol.ts, from `@omadia/plugin-api`
+// (idaria-ui-support `@idaria/ui-channel` protocol.ts, from `@idaria/plugin-api`
 // speaker.ts). The server stamps the speaker; the client only renders it.
 
 /** Feature id negotiated in `serverFeatures` / `clientFeatures`. */
@@ -72,7 +72,7 @@ export interface AgentsMsg {
 }
 
 /** Why the management layer spoke — the kernel's `SYSTEM_NOTICE_CODES`
- *  (`@omadia/plugin-api` speaker.ts). The kernel adds codes additively: an
+ *  (`@idaria/plugin-api` speaker.ts). The kernel adds codes additively: an
  *  unknown code is still rendered through its `text`. */
 export type SystemNoticeCode =
   | 'agent_disabled'
@@ -138,7 +138,7 @@ export interface AgentTextDelta {
  *  (`text_retract`: a withheld answer, a sentence-gate preamble). Counted in
  *  UTF-16 code units like `String.length`; untrusted — a count that is not a
  *  finite positive number is ignored. Server: `AgentTextRetract` in
- *  omadia-ui-channel protocol.ts (ui-channel 0.4.0). */
+ *  idaria-ui-channel protocol.ts (ui-channel 0.4.0). */
 export interface AgentTextRetract {
   type: 'agent_text_retract';
   forTurn: string;
@@ -155,7 +155,7 @@ export interface TurnComplete {
   decision?: TurnDecision;
 }
 
-/** Server: `TurnDecision` in omadia-ui-channel protocol.ts. */
+/** Server: `TurnDecision` in idaria-ui-channel protocol.ts. */
 export interface TurnDecision {
   provider: string;
   model?: string;

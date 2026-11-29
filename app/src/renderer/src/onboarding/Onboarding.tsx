@@ -9,7 +9,7 @@ import type {
 
 const WS_PATTERN = /^wss?:\/\/\S+$/;
 const HTTP_PATTERN = /^https?:\/\/\S+$/;
-const CANVAS_SUFFIX = '/omadia-ui/canvas';
+const CANVAS_SUFFIX = '/idaria-ui/canvas';
 
 /** A full canvas transport URL the user pasted directly (manual fallback) —
  *  anything else is treated as a human address to run discovery against. */
@@ -60,16 +60,16 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
   const connecting = busy && status.state !== 'failed';
   const failed = busy && status.state === 'failed';
 
-  // Browse `_omadia._tcp` while the server step is open; tear the responder
+  // Browse `_idaria._tcp` while the server step is open; tear the responder
   // down once we leave it / start connecting (one-shot per visit).
   useEffect(() => {
     if (step !== 'server' || connecting) return;
-    const stop = window.omadiaCanvas.pairingScan(setLanHosts);
+    const stop = window.idariaCanvas.pairingScan(setLanHosts);
     return stop;
   }, [step, connecting]);
 
   /** Validate an already-resolved canvas URL into settings. `serverUrl` is the
-   *  resolved `ws(s)://…/omadia-ui/canvas` (discovery output or manual paste). */
+   *  resolved `ws(s)://…/idaria-ui/canvas` (discovery output or manual paste). */
   const validateSettings = (serverUrl: string): AppSettings | null => {
     const trimmedLogin = loginUrl.trim();
     if (!WS_PATTERN.test(serverUrl)) {
@@ -107,10 +107,10 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
     if (isCanvasUrl(typed)) return typed;
     setDiscovering(true);
     try {
-      const descriptor = await window.omadiaCanvas.pairingDiscover(typed);
+      const descriptor = await window.idariaCanvas.pairingDiscover(typed);
       if (!descriptor) {
         setError(
-          'No Omadia server found at that address. Check it, or paste the full ws:// canvas URL.',
+          'No idaria server found at that address. Check it, or paste the full ws:// canvas URL.',
         );
         return null;
       }
@@ -146,7 +146,7 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
 
   const browserLogin = async (settings: AppSettings, oidcProviderId?: string) => {
     const start = oidcProviderId ? oidcStartUrl(settings, oidcProviderId) : undefined;
-    const res = await window.omadiaCanvas.authLoginBrowser({
+    const res = await window.idariaCanvas.authLoginBrowser({
       ...toConnectOptions(settings),
       ...(start ? { loginUrl: start } : {}),
     });
@@ -169,12 +169,12 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
     setAuthError('');
     try {
       // a still-valid vaulted session skips every login UI (issue #7 §3)
-      const session = await window.omadiaCanvas.authSession(toConnectOptions(settings));
+      const session = await window.idariaCanvas.authSession(toConnectOptions(settings));
       if (session.valid) {
         onSubmit(settings);
         return;
       }
-      const disc = await window.omadiaCanvas.authDiscover(toConnectOptions(settings));
+      const disc = await window.idariaCanvas.authDiscover(toConnectOptions(settings));
       if (disc?.providers.some((p) => p.kind === 'password')) {
         setDiscovery(disc);
         setStep('signin');
@@ -204,7 +204,7 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
     setAuthBusy(true);
     setAuthError('');
     try {
-      const res = await window.omadiaCanvas.authLogin(
+      const res = await window.idariaCanvas.authLogin(
         toConnectOptions(settings),
         provider.id,
         email,
@@ -231,7 +231,7 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
     return (
       <div className="lume-onboarding">
         <div className="lume-card">
-          <h2 className="lume-heading lume-onboarding-title">Sign in to Omadia</h2>
+          <h2 className="lume-heading lume-onboarding-title">Sign in to idaria</h2>
           <p className="lume-onboarding-hint">
             {serverHost} requires a sign-in. Your session is stored encrypted on this machine.
           </p>
@@ -335,9 +335,9 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
   return (
     <div className="lume-onboarding">
       <div className="lume-card">
-        <h2 className="lume-heading lume-onboarding-title">Connect to Omadia</h2>
+        <h2 className="lume-heading lume-onboarding-title">Connect to idaria</h2>
         <p className="lume-onboarding-hint">
-          Enter your Omadia server&apos;s address — the same URL you open in the browser. We figure
+          Enter your idaria server&apos;s address — the same URL you open in the browser. We figure
           out the canvas connection for you. It is stored locally on this machine once the
           connection succeeds.
         </p>
@@ -350,7 +350,7 @@ export function Onboarding({ defaults, status, busy, canCancel, onSubmit, onCanc
           autoFocus
           spellCheck={false}
           disabled={connecting || authBusy || discovering}
-          placeholder="https://omadia.example.com  ·  omadia.local:8080"
+          placeholder="https://idaria.example.com  ·  idaria.local:8080"
           value={url}
           onChange={(e) => {
             setUrl(e.target.value);

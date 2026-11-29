@@ -1,4 +1,4 @@
-# omadia-canvas-protocol — Lumens (Live Interactivity) · draft 1.1
+# idaria-canvas-protocol — Lumens (Live Interactivity) · draft 1.1
 
 > **The normative definition** of the Live-Interactivity extension. Where
 > [`interactivity-concept.md`](interactivity-concept.md) holds the *rationale*
@@ -10,7 +10,7 @@
 > (the canvas architecture).
 
 **Status:** `draft 1.1`. Additive, **minor** bump over
-`omadia-canvas-protocol/1.0`, and **negotiation-gated**: all 1.1 content (the
+`idaria-canvas-protocol/1.0`, and **negotiation-gated**: all 1.1 content (the
 `scene` primitive, the `behavior`/`lumen` tree section, ports/wires, the
 `surface_capability_*` events) is emitted **only to clients that negotiated
 support at the boot handshake** (§13). A 1.0-only client never negotiates it, so
@@ -60,7 +60,7 @@ is a spike deliverable; where prose and schema disagree, the **schema wins**.
 > the *no-direction default* — justified only by the assumption that the Lumen
 > embeds in an existing Lume UI, an assumption that is **not universal**; a
 > kiosk / branded / product surface gets `brand`/`free` **directly**, no opt-out
-> to fight. Scoped to the Lumen's subtree: **Omadia chrome always stays Lume** (v1
+> to fight. Scoped to the Lumen's subtree: **idaria chrome always stays Lume** (v1
 > identity boundary, no host white-label). In `brand`/`free` the normaliser no
 > longer clips colour and enforces **no** contrast floor — accessibility of
 > free-colour content is the author's responsibility (44 pt hit-targets and
@@ -108,7 +108,7 @@ is a spike deliverable; where prose and schema disagree, the **schema wins**.
 > `brokeredCapabilitySupport` §13). *Several are default decisions, flagged for
 > veto.*
 
-A Lumen is the Omadia answer to "an interactive artifact": **declarative data,
+A Lumen is the idaria answer to "an interactive artifact": **declarative data,
 not code**, run by a small deterministic interpreter on Tier 1, generated and
 brokered agentically on Tiers 2/3, safe to share and to save as a preset
 *because* it is data. See `interactivity-concept.md` §0 for the thesis (most of
@@ -575,9 +575,9 @@ type SceneNode =
 - **Colour is theme-bound by default, author-openable for the Lumen's own
   content (§3.1).** By default a `scene` draws from Lume tokens (`accent`,
   `accent.glow*`, surface/text/semantic tokens), is re-tintable, and is always
-  on-theme — a game still looks like Omadia. A Lumen MAY declare `colorMode:
+  on-theme — a game still looks like idaria. A Lumen MAY declare `colorMode:
   'brand'|'free'` + a `palette` (§3.1) for kiosk / branded / product surfaces;
-  this scopes to the **Lumen's own subtree only** (Omadia chrome always stays
+  this scopes to the **Lumen's own subtree only** (idaria chrome always stays
   Lume), and in `brand`/`free` the normaliser does **not** clip colours.
 - **Coordinates are buffer-native**, independent of zoom/pan (`CONCEPT.md`
   `bufferRegion`). Hit-testing maps pointer → buffer coords → the `id` of the
@@ -621,9 +621,9 @@ palette?:   { [name: string]: ColorToken | sRGBHex };   // bounded, declared bra
   elsewhere; it is not "safer" or "more correct" than `brand`/`free`.
 - **Scope = the Lumen's own subtree.** `brand`/`free` colour governs the Lumen's
   `scene` draw-list **and** the themeable surfaces of the primitives its `view`
-  emits. It does **not** touch anything outside the Lumen: **Omadia chrome
+  emits. It does **not** touch anything outside the Lumen: **idaria chrome
   (header, action panel, Beam, canvas frame) and sibling canvas elements always
-  render in the active Lume theme.** The host stays recognisably Omadia; the
+  render in the active Lume theme.** The host stays recognisably idaria; the
   *content* is the author's brand. (No white-label of the host chrome in v1 — a
   deliberate identity boundary.)
 - **Brand colour can still ride the Lume material.** A declared brand colour may
@@ -642,7 +642,7 @@ palette?:   { [name: string]: ColorToken | sRGBHex };   // bounded, declared bra
   draw-list. Colour freedom touches the *look* only — determinism, gas and
   default-deny capabilities are unchanged.
 - **Anti-spoofing boundary (normative).** Because `free`/`brand` content can draw
-  *anything*, a Lumen could paint a fake Omadia chrome or a fake consent/auth
+  *anything*, a Lumen could paint a fake idaria chrome or a fake consent/auth
   dialog (phishing). Two guards make that inert: **(1)** all **consent,
   authorization and external-effect prompts are host chrome** rendered **outside**
   the Lumen's drawable subtree, in Lume, carrying an **unforgeable host
@@ -794,7 +794,7 @@ type CapabilityRequest = { cap: CapabilityName, scope?: object };
 | `writeData` | internal / external-effect | **Class-D mutation contract** + `writeCapabilities` manifest | commit back (e.g. Jira) |
 | `tiles` | internal | **provider-allowlisted** fetch → sprite `DataRef`s | map tiles (OSM/Mapbox) |
 | `fetch` | internal / external-effect | allowlisted, agent-approved endpoint | live feed |
-| `generateAsset` | internal / external-effect | **omadia-core LLM connectors** (Tier 3) → `DataRef` | image/sound/voice — §6.2 |
+| `generateAsset` | internal / external-effect | **idaria-core LLM connectors** (Tier 3) → `DataRef` | image/sound/voice — §6.2 |
 | `clipboard` | external-effect | confirmation-modal gate | copy |
 | `share` / `savePreset` | external-effect | §8/§9 | publish a Lumen |
 
@@ -842,10 +842,10 @@ automatic dedup) → invalidation **only** explicit (`expiresAt` or
 `surface_data_ref_invalidated`) → GC when unreferenced and expired. No
 time-based "maybe stale" guesswork.
 
-### 6.2 Generated material comes from omadia-core, not the Lumen
+### 6.2 Generated material comes from idaria-core, not the Lumen
 
 Generative assets (images, sounds, music, **synthesised voice**) are produced by
-the **LLM connectors wired into omadia-core**, never by the Lumen or the Tier-1
+the **LLM connectors wired into idaria-core**, never by the Lumen or the Tier-1
 client. The UI only *requests* (`generateAsset`) and *renders* the returned
 `DataRef`. Division of labour: **Lumen/Tier 1** declares + renders + animates
 (Ken-Burns etc.), generates nothing; **Tier 2** validates/brokers/caches/patches;
@@ -1053,7 +1053,7 @@ is the transient 800 ms condensation (`visual-spec.md` §3.5). See
 `visual-spec.md` §"Lumens & scene in Lume".
 
 Lume is the **host's own material** and the **no-direction default for a Lumen's
-content**: Omadia chrome — header, action panel, Beam, canvas frame — and every
+content**: idaria chrome — header, action panel, Beam, canvas frame — and every
 element outside a Lumen always render in Lume, never white-labelled (v1 identity
 boundary). A Lumen's content uses `theme` *only* because the agent's default
 assumption is that it embeds in an existing Lume UI; where the use case differs —
@@ -1147,7 +1147,7 @@ the 1.0 whitelist (`protocol/1.0.md` §2).
 ## 13. Versioning & negotiation
 
 LX, the scene vocabulary and the capability catalog are versioned with
-`omadia-canvas-protocol` and negotiated at boot. The 1.0 `handshake_select`
+`idaria-canvas-protocol` and negotiated at boot. The 1.0 `handshake_select`
 (`protocol/1.0.md` §1) gains additive fields:
 
 ```ts

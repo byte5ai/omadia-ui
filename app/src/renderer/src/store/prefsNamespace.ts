@@ -1,7 +1,7 @@
 /** Per-instance localStorage namespacing (bottom-left instance switcher).
  *
  *  Local prefs (canvas slots, desktops, notification history) belong to ONE
- *  omadia instance — switching servers must not leak another instance's
+ *  idaria instance — switching servers must not leak another instance's
  *  registry into the UI. The active instance id is mirrored into
  *  localStorage so the store modules can resolve their keys SYNCHRONOUSLY
  *  at first render, before the async settings IPC resolves.
@@ -10,13 +10,13 @@
  *  the legacy un-namespaced keys — `adoptNamespace` copies it onto the
  *  active instance's keys once, so existing workspaces survive. */
 
-export const ACTIVE_INSTANCE_KEY = 'omadia.ui-prefs.active-instance';
+export const ACTIVE_INSTANCE_KEY = 'idaria.ui-prefs.active-instance';
 
 /** Base keys that carry per-instance state and take part in adoption. */
 export const NAMESPACED_BASE_KEYS = [
-  'omadia.ui-prefs.canvases',
-  'omadia.ui-prefs.desktops',
-  'omadia.ui-prefs.notifications',
+  'idaria.ui-prefs.canvases',
+  'idaria.ui-prefs.desktops',
+  'idaria.ui-prefs.notifications',
 ] as const;
 
 export function activeNamespace(): string | null {

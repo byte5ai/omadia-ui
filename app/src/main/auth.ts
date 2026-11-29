@@ -25,7 +25,7 @@ export function authDebug(msg: string): void {
  *  on the canvas origin sets the cookie on the wrong host → the callback
  *  fails with "missing pending-state cookie". So probe the start 302 once,
  *  read the real callback origin from `redirect_uri`, and run the WHOLE flow
- *  there (start, pending-state cookie, callback, omadia_session colocate).
+ *  there (start, pending-state cookie, callback, idaria_session colocate).
  *
  *  Returns the URL to load + the URL to poll cookies against (carries the
  *  proxy path prefix so a Path=/bot-api cookie matches). Non-OIDC URLs (a
@@ -53,8 +53,8 @@ async function resolveLoginUrls(startUrl: string): Promise<{ loadUrl: string; co
 }
 
 /**
- * FALLBACK auth flow (issue #7): open the omadia web login in a window and
- * poll its partition for the `omadia_session` cookie the WebSocketRegistry
+ * FALLBACK auth flow (issue #7): open the idaria web login in a window and
+ * poll its partition for the `idaria_session` cookie the WebSocketRegistry
  * verifies pre-upgrade (PR-11: verifySession + Entra whitelist, 401/403
  * before the 101). Native credential login (authApi.ts) is the primary path;
  * this window remains for OIDC tenants and kernels without the discovery
@@ -65,11 +65,11 @@ export async function acquireSessionCookie(httpOrigin: string): Promise<string> 
   const win = new BrowserWindow({
     width: 480,
     height: 680,
-    title: 'Sign in to Omadia',
-    webPreferences: { partition: 'persist:omadia-auth', contextIsolation: true, nodeIntegration: false },
+    title: 'Sign in to idaria',
+    webPreferences: { partition: 'persist:idaria-auth', contextIsolation: true, nodeIntegration: false },
   });
   // Multi-instance reality: the persistent partition accumulates
-  // omadia_session cookies from EVERY server ever signed into. An unscoped
+  // idaria_session cookies from EVERY server ever signed into. An unscoped
   // poll finds a stale cookie from another origin instantly — the window
   // flashes shut and the wrong cookie is handed to the new server (login
   // loop). Scope everything to the host the flow actually runs on; and since
@@ -79,7 +79,7 @@ export async function acquireSessionCookie(httpOrigin: string): Promise<string> 
   const cookieOrigin = new URL(cookieUrl).origin;
   const ses = win.webContents.session;
   authDebug(`loginWindow open load=${loadUrl} cookieUrl=${cookieUrl}`);
-  await ses.cookies.remove(cookieOrigin, 'omadia_session').catch(() => undefined);
+  await ses.cookies.remove(cookieOrigin, 'idaria_session').catch(() => undefined);
   await win.loadURL(loadUrl);
 
   return new Promise<string>((resolve, reject) => {
@@ -87,7 +87,7 @@ export async function acquireSessionCookie(httpOrigin: string): Promise<string> 
     const poll = setInterval(() => {
       ticks += 1;
       void ses.cookies
-        .get({ url: cookieUrl, name: 'omadia_session' })
+        .get({ url: cookieUrl, name: 'idaria_session' })
         .then((cookies) => {
           if (ticks % 10 === 0) {
             authDebug(`loginWindow poll tick=${ticks} scoped=${cookies.length} page=${win.webContents.getURL().slice(0, 80)}`);
@@ -97,7 +97,7 @@ export async function acquireSessionCookie(httpOrigin: string): Promise<string> 
             clearInterval(poll);
             authDebug(`loginWindow captured cookie for ${cookieUrl} after ${ticks} ticks`);
             win.close();
-            resolve(`omadia_session=${c.value}`);
+            resolve(`idaria_session=${c.value}`);
           }
         })
         .catch((err) => authDebug(`loginWindow poll error: ${String(err)}`));

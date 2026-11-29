@@ -20,7 +20,7 @@ export type HandshakeAction =
   | { kind: 'fail'; reason: string };
 
 /**
- * Pure client half of the omadia-canvas-protocol/1.0 boot handshake
+ * Pure client half of the idaria-canvas-protocol/1.0 boot handshake
  * (offer → select → ack, one downgrade retry on handshake_error).
  * Transport-agnostic: feed it parsed server messages, act on the returned action.
  */

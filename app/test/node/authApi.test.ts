@@ -7,7 +7,7 @@ import {
   wsToHttpOrigin,
 } from '../../src/main/authApi.js';
 
-const VALID_COOKIE = 'omadia_session=jwt-token-abc';
+const VALID_COOKIE = 'idaria_session=jwt-token-abc';
 
 let server: Server;
 let origin: string;
@@ -53,10 +53,10 @@ beforeAll(async () => {
     if (req.method === 'GET' && req.url === '/api/v1/auth/me') {
       if (req.headers.cookie === VALID_COOKIE) {
         json(200, { user: { email: 'user@example.com' }, expires_at: 2_000_000_000 });
-      } else if (req.headers.cookie === 'omadia_session=legacy-404') {
+      } else if (req.headers.cookie === 'idaria_session=legacy-404') {
         // a deployment that predates the endpoint entirely
         json(404, { code: 'not_found' });
-      } else if (req.headers.cookie === 'omadia_session=bounced') {
+      } else if (req.headers.cookie === 'idaria_session=bounced') {
         // a global auth gate bouncing the cookie to its login page
         res.writeHead(302, { Location: '/login?return=%2Fapi%2Fv1%2Fauth%2Fme' });
         res.end();
@@ -79,9 +79,9 @@ afterAll(async () => {
 
 describe('wsToHttpOrigin', () => {
   it('maps ws → http and wss → https, dropping the path', () => {
-    expect(wsToHttpOrigin('ws://127.0.0.1:8080/omadia-ui/canvas')).toBe('http://127.0.0.1:8080');
-    expect(wsToHttpOrigin('wss://omadia.example.com/omadia-ui/canvas')).toBe(
-      'https://omadia.example.com',
+    expect(wsToHttpOrigin('ws://127.0.0.1:8080/idaria-ui/canvas')).toBe('http://127.0.0.1:8080');
+    expect(wsToHttpOrigin('wss://idaria.example.com/idaria-ui/canvas')).toBe(
+      'https://idaria.example.com',
     );
   });
 });
@@ -103,7 +103,7 @@ describe('discoverProviders', () => {
 });
 
 describe('loginWithPassword', () => {
-  it('lifts the omadia_session cookie and its Max-Age expiry on success', async () => {
+  it('lifts the idaria_session cookie and its Max-Age expiry on success', async () => {
     const before = Math.floor(Date.now() / 1000);
     const res = await loginWithPassword(origin, 'local', 'User@Example.com', 'secret');
     expect(res.ok).toBe(true);
@@ -138,7 +138,7 @@ describe('validateSession', () => {
   });
 
   it('reports an expired/invalid session as invalid', async () => {
-    expect(await validateSession(origin, 'omadia_session=stale')).toEqual({ valid: false });
+    expect(await validateSession(origin, 'idaria_session=stale')).toEqual({ valid: false });
   });
 
   it('returns null when the server is unreachable (cookie must be kept)', async () => {
@@ -150,10 +150,10 @@ describe('validateSession', () => {
     // may predate the endpoint — 404 says nothing about the session;
     // clearing the vault here caused a hard login loop after every
     // successful browser sign-in
-    expect(await validateSession(origin, 'omadia_session=legacy-404')).toBeNull();
+    expect(await validateSession(origin, 'idaria_session=legacy-404')).toBeNull();
   });
 
   it('treats an auth-gate redirect as a definite rejection (302 → invalid)', async () => {
-    expect(await validateSession(origin, 'omadia_session=bounced')).toEqual({ valid: false });
+    expect(await validateSession(origin, 'idaria_session=bounced')).toEqual({ valid: false });
   });
 });
