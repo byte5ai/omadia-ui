@@ -4,7 +4,7 @@ import { join } from 'node:path';
 /** Frameless splash shown the instant the app is ready, while the main
  *  renderer boots. index.ts closes it on the main window's `ready-to-show`
  *  (with a hard timeout fallback so a slow/failed renderer never strands it).
- *  Lagoon palette — the app's Standard/default (matches the app icon). */
+ *  idaria brand: cream lockup on ink (#141416), matching the app icon. */
 export function createSplashWindow(): BrowserWindow {
   const splash = new BrowserWindow({
     width: 560,
