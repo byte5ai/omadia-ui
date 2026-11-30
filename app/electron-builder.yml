@@ -11,7 +11,7 @@ artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 # ("unverified developer", bypassable) instead of hard ("damaged").
 afterPack: tools/adhocSign.cjs
 mac:
-  # App icon — Lagoon palette (the app's Standard/default, palette.ts §2.5.4).
+  # App icon — idaria brand mark, cream on ink (#141416), macOS icon grid.
   icon: resources/icon.icns
   target:
     - target: dmg
